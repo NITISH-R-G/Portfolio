@@ -16,7 +16,7 @@ const LINK = new RegExp(String.raw`\[((?:[^\[\]]|\[[^\[\]]*\])*)\]${TARGET}`, "g
 const DEFINITION = /^ {0,3}\[([^\]\n]+)\]:[ \t]*\S+(?:[ \t]+(?:["'(].*)?)?$/gm
 
 /** The rest of a tag after its name. A quoted attribute value may hold `<` or `>`. */
-const ATTRIBUTES = String.raw`(?:"[^"]*"|'[^']*'|[^<>"'])*>`
+const ATTRIBUTES = `(?:"[^"]*"|'[^']*'|[^<>"'])*>`
 const TAG = String.raw`<\/?[a-z]${ATTRIBUTES}`
 const ANY_TAG = new RegExp(TAG, "gi")
 
