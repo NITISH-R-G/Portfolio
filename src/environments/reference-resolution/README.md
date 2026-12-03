@@ -15,7 +15,7 @@ does not implement any of their interfaces.
 ## Why this task
 
 In a [separate pre-registered study](https://github.com/NITISH-R-G/svg-ambiguity-bench), small
-local code models edited the right SVG element far less often when the instruction described it
+local models edited the right SVG element far less often when the instruction described it
 visually than when it named its id. That study measures one-shot editing. This environment turns
 the same gap into something an agent can act in: the missing information is obtainable, but only
 by asking for it, one comparison at a time.

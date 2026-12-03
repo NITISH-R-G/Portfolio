@@ -1,6 +1,6 @@
 {
   "identity": {
-    "summary": "I build tasks with hidden state, verifiers that check what actually happened, and evals I try to break before I trust them. Start with EV Grid Oracle, an OpenEnv environment for dispatching electric vehicles; the reference resolution environment, which runs in your browser; and a pre-registered study of how small code models edit SVG. Studying B.S. Data Science at IIT Madras and Computer Science Engineering at SIET. #73 globally in HackerRank Orchestrate, June 2026."
+    "summary": "I build tasks with hidden state, verifiers that check what actually happened, and evals I try to break before I trust them. Start with EV Grid Oracle, an OpenEnv environment for dispatching electric vehicles; the reference resolution environment, which runs in your browser; and a pre-registered study of how small local models edit SVG. Studying B.S. Data Science at IIT Madras and Computer Science Engineering at SIET. #73 globally in HackerRank Orchestrate, June 2026."
   },
   "skills": [
     {
@@ -236,7 +236,7 @@
     {
       "id": "github-svg-ambiguity-bench",
       "name": "svg-ambiguity-bench",
-      "description": "A pre-registered study of whether extra rendered context helps code models edit the right SVG element, with a format-matched control that separates information from formatting. On the admissible small models, the context did not beat its shuffled control beyond the detectable effect. Qwen2.5-Coder 3B picked the right target in 4.4% of trials from a description and 92.8% when the id was named (180 trials each). A result about small local models, not frontier ones.",
+      "description": "A pre-registered study of whether extra rendered context helps small models edit the right SVG element, with a format-matched control that separates information from formatting. On the admissible small models, the context did not beat its shuffled control beyond the detectable effect. Qwen2.5-Coder 3B picked the right target in 4.4% of trials from a description and 92.8% when the id was named (180 trials each). A result about small local models, not frontier ones.",
       "repository": "https://github.com/NITISH-R-G/svg-ambiguity-bench",
       "featured": true,
       "links": [
