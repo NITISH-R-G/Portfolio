@@ -44,7 +44,7 @@ environment. The server process is then the trusted host.
 
 ## Run
 
-Needs Node 20 or later and Python 3.10 or later.
+Needs Node 20 or later and Python 3.12, which CI tests and the lock file is resolved for.
 
 ```bash
 pip install --only-binary :all: --require-hashes -r adapters/openenv/requirements.lock

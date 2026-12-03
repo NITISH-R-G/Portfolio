@@ -124,3 +124,9 @@ describe('the deployment workflow refuses to ship a degraded site', () => {
     assert.ok(at('upload-pages-artifact') < at('deploy-pages'))
   })
 })
+
+test('a pull request build cannot displace a pending deployment', () => {
+  const workflow = readFileSync('.github/workflows/deploy.yml', 'utf8')
+  assert.match(workflow, /group: \$\{\{ github\.event_name == 'pull_request' && format\('pr-\{0\}'/)
+  assert.match(workflow, /\|\| 'pages' \}\}/)
+})

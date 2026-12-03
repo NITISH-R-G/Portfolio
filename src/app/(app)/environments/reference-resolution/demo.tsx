@@ -240,8 +240,12 @@ export function ReferenceResolutionDemo() {
     setEpisode(begin(nextSeed, nextLevel))
   }
 
-  const act = (action: unknown) =>
-    setEpisode((current) => after(current, [current.env.step(action)]))
+  // The environment is stateful, so it is stepped here and never inside a state updater, which
+  // React may run twice.
+  const act = (action: unknown) => {
+    const result = episode.env.step(action)
+    setEpisode(after(episode, [result]))
+  }
 
   return (
     <div className="space-y-6 p-4">

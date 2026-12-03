@@ -29,7 +29,7 @@ import { createEnv } from './src/environments/reference-resolution/env.js'
 import { policies } from './src/environments/reference-resolution/policies.js'
 const episodes = []
 for (const level of [1, 2, 3]) for (const seed of [0, 1, 2, 41]) {
-  const env = createEnv()
+  const env = createEnv({ secret: process.env.ENV_EVAL_SECRET ?? '' })
   const start = env.reset({ seed, level })
   const steps = []
   policies.reference({ step(action) { const result = env.step(action); steps.push({ action, result }); return result } }, start)
@@ -95,6 +95,14 @@ def test_invalid_field_values_are_judged_by_the_environment(env):
     bad = env.step(ReferenceResolutionAction(type="compare", a=1, b=["x"], by="area"))
     assert bad.last["error"] == "unknown-element"
     assert bad.steps_left == observation.steps_left - 1
+
+
+def test_a_step_after_the_end_is_not_counted(env):
+    env.reset(seed=3, level=1)
+    env.step(ReferenceResolutionAction(type="submit"))
+    late = env.step(ReferenceResolutionAction(type="submit"))
+    assert late.last["error"] == "episode-over"
+    assert env.state.step_count == 1
 
 
 def test_seeding_and_hidden_state(env):

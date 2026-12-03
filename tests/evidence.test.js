@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import { describe, test } from 'node:test'
 
-import { formatEvidenceLinks, parseEvidenceLinks } from '../src/admin/evidence-links.js'
+import { formatEvidenceLinks, parseEvidenceLinks, rejectedEvidenceRows } from '../src/admin/evidence-links.js'
 import { buildPortfolio } from '../src/core/generate/build.js'
 import { REFERENCE_RESOLUTION_LINKS } from '../src/environments/reference-resolution/links.js'
 
@@ -15,6 +15,17 @@ describe('evidence links in the admin', () => {
   test('survive a round trip', () => {
     const list = [{ label: 'Tests | unit', url: 'https://example.com/a?x=1' }]
     assert.deepEqual(parseEvidenceLinks(formatEvidenceLinks(list)), list)
+  })
+
+  test('keep a pipe inside a URL', () => {
+    const list = [{ label: 'Source | tree', url: 'https://example.com/a|b' }]
+    assert.deepEqual(parseEvidenceLinks(formatEvidenceLinks(list)), list)
+  })
+
+  test('name the rows that will not be saved', () => {
+    assert.deepEqual(rejectedEvidenceRows('\nbad | javascript:alert(1)\nok | https://example.com/'), [
+      'bad | javascript:alert(1)',
+    ])
   })
 
   test('drop blank lines and unsafe schemes, and name an unlabelled link after its host', () => {

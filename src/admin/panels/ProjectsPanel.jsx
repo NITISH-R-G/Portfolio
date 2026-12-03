@@ -34,7 +34,7 @@ import { ProjectItem } from '@/features/portfolio/components/projects/project-it
 import { framePolicy, toProjects } from '@/features/portfolio/data/adapter'
 
 import { recordKey } from '../../core/schema/merge.js'
-import { formatEvidenceLinks, parseEvidenceLinks } from '../evidence-links.js'
+import { formatEvidenceLinks, parseEvidenceLinks, rejectedEvidenceRows } from '../evidence-links.js'
 import { Grid, Note, Panel, TextArea, TextField, Toggle } from '../fields.jsx'
 import { EditorLayout, Section } from '../preview/editor-layout.jsx'
 import { PortfolioPreview } from '../preview/portfolio-preview'
@@ -370,23 +370,32 @@ function hostOf(url) {
  */
 function EvidenceLinks({ value, onCommit }) {
   const saved = formatEvidenceLinks(value)
-  const [text, setText] = useState(saved)
+  const [draft, setDraft] = useState({ saved, text: saved, rejected: [] })
+
+  // The saved value changed from outside, by a revert for instance, so the draft is stale.
+  if (draft.saved !== saved) setDraft({ saved, text: saved, rejected: [] })
 
   return (
     <div
       onBlur={() => {
-        const next = parseEvidenceLinks(text)
-        if (formatEvidenceLinks(next) !== saved) onCommit(next)
+        const next = parseEvidenceLinks(draft.text)
+        const committed = formatEvidenceLinks(next)
+        // The typed text stays, so a refused row can be corrected instead of vanishing.
+        setDraft({ saved: committed, text: draft.text, rejected: rejectedEvidenceRows(draft.text) })
+        if (committed !== saved) onCommit(next)
       }}
     >
       <TextArea
         label="Evidence links"
         rows={4}
-        value={text}
-        onChange={setText}
+        value={draft.text}
+        onChange={(text) => setDraft({ ...draft, text })}
         placeholder="Tests | https://github.com/you/project/tree/main/tests"
         help="One per line, as Label | URL. Shown inside the expanded card and in the Markdown pages."
       />
+      {draft.rejected.length > 0 && (
+        <Note tone="warning">Not saved, because the link is not a web address: {draft.rejected.join('; ')}</Note>
+      )}
     </div>
   )
 }

@@ -230,6 +230,7 @@ describe('harness: model endpoint adapter', () => {
     })
     const episode = await run(agent, { secrets: [SECRET] })
     assert.equal(sent[0].url, 'http://localhost:9/v1/chat/completions')
+    assert.equal(sent[0].init.redirect, 'error')
     assert.equal(sent[0].init.headers.authorization, `Bearer ${SECRET}`)
     assert.equal(episode.agent.meta.reportedModel, 'answered-as')
     assert.deepEqual(episode.tokens, { input: 7, output: 3 })
@@ -284,8 +285,45 @@ describe('harness: command line', () => {
     }
   })
 
+  test('a timed out model process is replaced, so later episodes are unaffected', () => {
+    const name = `test-stall-${process.pid}`
+    const marker = path.resolve(`${runFolder(name)}.stalled`)
+    try {
+      fs.mkdirSync(path.dirname(marker), { recursive: true })
+      const args = ['--agent', 'stand-in', '--episodes', '2', '--levels', '1', '--name', name, '--step-timeout', '2000']
+      cli(args, { STAND_IN_STALL: marker })
+      assert.deepEqual(readSummary(name).cells[0].terminations, { 'step-timeout': 1, submitted: 1 })
+      assert.throws(() => cli(args), /already exists/)
+      assert.equal(readSummary(name).cells[0].episodes, 2)
+    } finally {
+      fs.rmSync(runFolder(name), { recursive: true, force: true })
+      fs.rmSync(marker, { force: true })
+    }
+  })
+
   test('flags that could reach outside their purpose are refused', () => {
     assert.throws(() => cli(['--agent', 'reference', '--name', 'a b']), /--name/)
     assert.throws(() => cli(['--agent', 'local', '--model', 'x;calc']), /unexpected characters/)
+  })
+})
+
+describe('harness: what gets stored', () => {
+  const key = 'sk-' + 'a1b2c3d4e5f6g7h8'
+  const run = (agent) => runEpisode({ task, agent, seed: 1, level: 1 })
+  const agent = (reply) => ({ kind: 'test-double', name: 'leaky', meta: { reportedModel: 'one' }, act: async () => reply })
+
+  test('credentials are removed from parsed and direct actions alike', async () => {
+    for (const reply of [{ action: { type: 'submit', debug: key } }, { text: JSON.stringify({ type: 'submit', debug: key }) }]) {
+      const episode = await run(agent(reply))
+      assert.ok(!JSON.stringify(episode).includes(key))
+      assert.equal(episode.steps[0].action.type, 'submit')
+    }
+  })
+
+  test('agent metadata is a snapshot of the episode', async () => {
+    const subject = agent({ action: { type: 'submit' } })
+    const episode = await run(subject)
+    subject.meta.reportedModel = 'two'
+    assert.equal(episode.agent.meta.reportedModel, 'one')
   })
 })

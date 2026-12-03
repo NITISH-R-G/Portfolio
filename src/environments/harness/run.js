@@ -33,6 +33,16 @@ export function redact(text, secrets = []) {
     .replace(/\b(sk|gsk|hf|ghp|gho|xai)[-_][\w-]{12,}/g, '[redacted]')
 }
 
+/** A plain copy for the record, with every string in it, keys included, redacted. */
+function redactedCopy(value, secrets) {
+  if (typeof value === 'string') return redact(value, secrets)
+  if (Array.isArray(value)) return value.map((item) => redactedCopy(item, secrets))
+  if (!value || typeof value !== 'object') return value
+  return Object.fromEntries(
+    Object.entries(value).map(([key, item]) => [redact(key, secrets), redactedCopy(item, secrets)])
+  )
+}
+
 class Timeout extends Error {}
 
 async function withTimeout(work, ms) {
@@ -74,7 +84,7 @@ function interpret(reply, { task, mode, secrets, latencyMs }) {
   if (typeof reply?.text === 'string') {
     record.reply = redact(reply.text, secrets).slice(0, MAX_RAW)
     const parsed = task.parseReply(reply.text, mode)
-    if (parsed.error) record.parseError = parsed.error
+    if (parsed.error) record.parseError = redact(parsed.error, secrets)
     actions = parsed.actions ?? [null]
   }
   // A single-shot agent gets exactly one reply, so its episode always ends here.
@@ -128,8 +138,8 @@ export async function runEpisode({
     history.push({ action: copy(action), result: copy(current) })
     steps.push({
       index: steps.length + 1,
-      action: copy(action),
-      outcome: copy(current.observation.last),
+      action: redactedCopy(copy(action), hidden),
+      outcome: redactedCopy(copy(current.observation.last), hidden),
       reward: current.reward,
       comparisonsLeft: current.observation.comparisonsLeft,
       stepsLeft: current.observation.stepsLeft,
@@ -176,7 +186,7 @@ export async function runEpisode({
     level,
     split,
     mode,
-    agent: { kind: agent.kind, name: agent.name, deterministic: Boolean(agent.deterministic), meta: agent.meta ?? {} },
+    agent: { kind: agent.kind, name: agent.name, deterministic: Boolean(agent.deterministic), meta: copy(agent.meta ?? {}) },
     promptSha256: sha256Hex(system).slice(0, 16),
     date: new Date(began).toISOString(),
     start: startCopy.observation,

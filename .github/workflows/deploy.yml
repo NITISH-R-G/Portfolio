@@ -23,8 +23,10 @@ permissions:
   pages: write
   id-token: write
 
+# Deployments queue in `pages`. A pull request builds in its own group, because a newer run
+# replaces a pending one in the same group and could displace a deployment that is waiting.
 concurrency:
-  group: "pages"
+  group: ${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || 'pages' }}
   cancel-in-progress: false
 
 jobs:

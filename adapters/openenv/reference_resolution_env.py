@@ -96,7 +96,8 @@ class ReferenceResolutionEnvironment(Environment):
         self, action: ReferenceResolutionAction, timeout_s: Optional[float] = None, **_: Any
     ) -> ReferenceResolutionObservation:
         observation = self._call({"op": "step", "action": action.model_dump(exclude={"metadata"}, exclude_none=True)})
-        self._state.step_count += 1
+        if (observation.last or {}).get("error") != "episode-over":
+            self._state.step_count += 1
         return observation
 
     @property

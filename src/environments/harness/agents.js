@@ -85,6 +85,8 @@ export function openAiCompatible({
       const response = await fetchImpl(url, {
         method: 'POST',
         signal,
+        // A redirect could send the prompts somewhere the check above never saw.
+        redirect: 'error',
         headers: { 'content-type': 'application/json', ...(apiKey && { authorization: `Bearer ${apiKey}` }) },
         body: JSON.stringify({
           model,

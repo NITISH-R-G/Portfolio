@@ -4,13 +4,14 @@
  *
  *   node scripts/agent-eval.mjs --agent reference --episodes 100
  *   node scripts/agent-eval.mjs --agent openai --base-url http://127.0.0.1:8000/v1 --model NAME
- *   node scripts/agent-eval.mjs --agent local --model NAME [--load-in-4bit] [--python PATH]
+ *   node scripts/agent-eval.mjs --agent local --model NAME [--load-in-4bit]
  *
  * Splits: `dev` uses public seeds from 0. `held-out` uses seeds from 1000000 and requires
  * ENV_EVAL_SECRET, which keys task generation and is never written to disk; a short hash of it is
  * recorded so two runs can be shown to have used the same tasks.
  *
- * Writes trajectories.jsonl (one episode per line) and summary.json to evals/runs/<--name>.
+ * Writes trajectories.jsonl (one episode per line) and summary.json to evals/runs/<--name>, which
+ * must not exist yet.
  */
 import { spawn } from 'node:child_process'
 import fs from 'node:fs'
@@ -64,14 +65,15 @@ const AGENT_SCRIPTS = Object.freeze({
 
 /** Settings handed to the model process, each checked before it gets there. */
 function modelOptions() {
-  const plain = (name) => {
+  const checked = (name, pattern) => {
     const value = args[name]
-    if (value !== undefined && !/^[\w][\w./:-]*$/.test(value)) throw new Error(`--${name} has unexpected characters`)
+    if (value !== undefined && !pattern.test(value)) throw new Error(`--${name} has unexpected characters`)
     return value ?? null
   }
   return {
-    model: plain('model'),
-    revision: plain('revision'),
+    // A cached model id or a local directory, so path characters are allowed.
+    model: checked('model', /^[\w./\\~:][\w./\\~: -]*$/),
+    revision: checked('revision', /^\w[\w./-]*$/),
     maxNewTokens: integer('max-tokens', 1),
     temperature: Number(args.temperature),
     loadIn4bit: args['load-in-4bit'],
@@ -89,38 +91,59 @@ function processAgent(kind) {
   const env = { ...process.env, HF_HUB_OFFLINE: '1', TRANSFORMERS_OFFLINE: '1' }
   delete env.ENV_EVAL_SECRET
   const options = modelOptions()
-  const child = spawn(runtime, [script], { env, stdio: ['pipe', 'pipe', 'inherit'] })
-  child.stdin.write(`${JSON.stringify({ options })}\n`)
-  const lines = createInterface({ input: child.stdout })[Symbol.asyncIterator]()
-  const read = async () => {
-    const { value, done } = await lines.next()
-    if (done) throw new Error('model process ended')
-    return JSON.parse(value)
+  let running = null
+
+  const start = () => {
+    const child = spawn(runtime, [script], { env, stdio: ['pipe', 'pipe', 'inherit'] })
+    child.stdin.write(`${JSON.stringify({ options })}\n`)
+    const lines = createInterface({ input: child.stdout })[Symbol.asyncIterator]()
+    const read = async () => {
+      const { value, done } = await lines.next()
+      if (done) throw new Error('model process ended')
+      return JSON.parse(value)
+    }
+    const ready = read()
+    ready.catch(() => {})
+    return { child, read, ready }
   }
-  const ready = read()
-  ready.catch(() => {})
+
+  const stop = () => {
+    running?.child.kill()
+    running = null
+  }
+
   let id = 0
   return {
     kind: kind === 'local' ? 'model' : 'test-double',
     name: kind,
     deterministic: false,
     meta: { script, options },
+    /** Starts the process if there is none. Called between episodes, so loading is not timed. */
     async load() {
-      const hello = await ready
+      running ??= start()
+      const hello = await running.ready
       this.name = hello.model
       Object.assign(this.meta, hello)
     },
-    async act({ system, prompt }) {
-      id += 1
-      const sent = id
-      child.stdin.write(`${JSON.stringify({ id: sent, system, prompt })}\n`)
-      // Replies to requests that already timed out are skipped.
-      let reply = await read()
-      while (reply.id !== sent) reply = await read()
-      if (reply.error) throw new Error(reply.error)
-      return { text: reply.text, usage: reply.usage }
+    async act({ system, prompt, signal }) {
+      running ??= start()
+      const { child, read, ready } = running
+      // A process still busy with an abandoned request would make later episodes time out too.
+      signal?.addEventListener('abort', stop, { once: true })
+      try {
+        await ready
+        id += 1
+        const sent = id
+        child.stdin.write(`${JSON.stringify({ id: sent, system, prompt })}\n`)
+        let reply = await read()
+        while (reply.id !== sent) reply = await read()
+        if (reply.error) throw new Error(reply.error)
+        return { text: reply.text, usage: reply.usage }
+      } finally {
+        signal?.removeEventListener('abort', stop)
+      }
     },
-    close: () => child.kill(),
+    close: stop,
   }
 }
 
@@ -157,12 +180,19 @@ const episodes = integer('episodes', 1)
 const queryBudget = args['query-budget'] === undefined ? undefined : integer('query-budget')
 const first = args.split === 'held-out' ? HELD_OUT_FROM : 0
 
+// An earlier run's summary must never sit beside this run's trajectories.
+const refuseExisting = (dir) => {
+  if (fs.existsSync(dir)) throw new Error(`${dir} already exists: choose another --name`)
+}
+if (args.name) refuseExisting(path.join('evals', 'runs', path.basename(args.name)))
+
 const agent = makeAgent()
 await agent.load?.()
 const runId = `${new Date().toISOString().replace(/[:.]/g, '-')}-${agent.name.replace(/[^\w.-]+/g, '_')}`
 const folder = path.basename(args.name ?? runId)
 if (!/^[\w][\w.-]*$/.test(folder)) throw new Error('--name may use letters, digits, dots and dashes')
 const out = path.join('evals', 'runs', folder)
+refuseExisting(out)
 fs.mkdirSync(out, { recursive: true })
 const log = path.join(out, 'trajectories.jsonl')
 fs.writeFileSync(log, '')
@@ -171,6 +201,7 @@ const results = []
 try {
   for (const level of levels) {
     for (let i = 0; i < episodes; i += 1) {
+      await agent.load?.()
       const episode = await runEpisode({
         task,
         agent,
