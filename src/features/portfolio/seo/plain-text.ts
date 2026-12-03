@@ -13,7 +13,7 @@ const IMAGE = new RegExp(String.raw`!\[([^\]]*)\]${TARGET}`, "g")
 const LINK = new RegExp(String.raw`\[((?:[^\[\]]|\[[^\[\]]*\])*)\]${TARGET}`, "g")
 
 /** A reference definition line, `[id]: address "title"`. */
-const DEFINITION = /^ {0,3}\[([^\]\n]+)\]:[ \t]*\S+(?:[ \t]+(?:"[^"\n]*"|'[^'\n]*'|\([^)\n]*\)))?[ \t]*\r?$/gm
+const DEFINITION = /^ {0,3}\[([^\]\n]+)\]:[ \t]*\S+(?:[ \t]+(?:["'(].*)?)?$/gm
 
 /** Tags that separate words even when no space surrounds them. */
 const BREAKING_TAG = /<\/?(?:br|p|div|li|ul|ol|h[1-6]|tr|td|th|table|blockquote|section|pre|hr)\b[^<>]*>/gi
@@ -31,9 +31,9 @@ export function toPlainText(markdown: string): string {
       .replace(DEFINITION, "")
       .replace(IMAGE, "$1")
       .replace(LINK, "$1")
-      .replace(/\[([^\[\]]+)\]\[[^\[\]]*\]/g, "$1")
+      .replace(/\[([^[\]]+)\]\[[^[\]]*\]/g, "$1")
       // A shortcut reference is only a link when a definition names it; "[sic]" stays.
-      .replace(/\[([^\[\]]+)\]/g, (whole, label: string) =>
+      .replace(/\[([^[\]]+)\]/g, (whole, label: string) =>
         labels.has(label.toLowerCase()) ? label : whole
       )
       .replace(/<(https?:\/\/[^>\s]+)>/g, "$1")

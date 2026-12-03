@@ -39,6 +39,9 @@ describe("toPlainText", () => {
   it("resolves reference links and drops their definitions", () => {
     const markdown = 'See [the study][s] and [notes].\n\n[s]: https://x.example/s "Study"\n[notes]: <https://x.example/n>'
     expect(toPlainText(markdown)).toBe("See the study and notes.")
+    expect(toPlainText(markdown.replace(/\n/g, "\r\n"))).toBe("See the study and notes.")
+    expect(toPlainText("Read [a].\n\n[a]: https://x.example/a  ")).toBe("Read a.")
+    expect(toPlainText("[Note]: this stays as written")).toBe("[Note]: this stays as written")
   })
 
   it("keeps words apart across breaking tags", () => {
