@@ -1,6 +1,7 @@
 import type { ItemList, Person, ProfilePage, WithContext } from "schema-dts"
 
 import type { PortfolioDocumentData } from "@/features/portfolio/llms/documents"
+import { metaDescription, toPlainText } from "@/features/portfolio/seo/plain-text"
 
 /**
  * Structured data for the portfolio, from the same data the page renders.
@@ -69,7 +70,7 @@ export function toPersonJsonLd(d: PortfolioDocumentData): Person {
     url: `${d.siteUrl}/`,
     ...(absolute(d.siteUrl, user.avatar) ? { image: absolute(d.siteUrl, user.avatar) } : {}),
     ...(user.jobTitle ? { jobTitle: user.jobTitle } : {}),
-    ...(user.bio ? { description: user.bio } : {}),
+    ...(user.bio ? { description: metaDescription(user.bio) } : {}),
     ...(user.address ? { homeLocation: { "@type": "Place", name: user.address } } : {}),
     ...(current.length
       ? {
@@ -140,7 +141,7 @@ export function toProjectsJsonLd(d: PortfolioDocumentData): WithContext<ItemList
       item: {
         "@type": "SoftwareSourceCode" as const,
         name: project.title,
-        ...(project.description ? { description: project.description } : {}),
+        ...(project.description ? { description: toPlainText(project.description) } : {}),
         codeRepository,
         url: project.link,
         ...(project.skills.length ? { keywords: project.skills.join(", ") } : {}),

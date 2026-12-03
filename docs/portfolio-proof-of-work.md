@@ -29,7 +29,11 @@ present the checks as verified. In 6,798 random routes the
 teleportation check fired under neither version, and the committed `training/eval_results.json`
 did not reproduce on the main branch before the fix.
 
-### Reference resolution environment, in this repository, at `a14fd45`
+### Reference resolution environment, in this repository, at `b9c116e`
+
+The committed baseline results stay linked at `a14fd45`, the implementation that produced
+them. The environment, verifier and baselines are identical at both commits; the harness and
+adapter received review fixes in between.
 
 | Claim | Evidence | Class | Limitation |
 | --- | --- | --- | --- |

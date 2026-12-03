@@ -4,6 +4,7 @@ import type { NavItem } from "@/types/nav"
 import { SOCIAL } from "@/features/portfolio/data/social-links"
 import { SITE, SITE_CONFIG } from "@/features/portfolio/data/adapter"
 import { USER } from "@/features/portfolio/data/user"
+import { metaDescription } from "@/features/portfolio/seo/plain-text"
 
 /**
  * Upstream every field here is derived from his hand-written profile.
@@ -16,7 +17,8 @@ export const SITE_INFO = {
   name: SITE_CONFIG.site?.title || USER.displayName,
   url: SITE.url,
   ogImage: USER.ogImage,
-  description: SITE_CONFIG.site?.description || USER.bio,
+  // The summary is Markdown on the page; metadata prints it literally.
+  description: metaDescription(SITE_CONFIG.site?.description || USER.bio),
   keywords: SITE_CONFIG.seo?.keywords?.length
     ? (SITE_CONFIG.seo.keywords as string[])
     : USER.keywords,
