@@ -1,5 +1,5 @@
 /**
- * The demo page's summary and evidence links. Pinned to the commit that introduced the
+ * The demo page's summary and evidence links. Pinned to a commit that holds the
  * environment, so each link keeps pointing at the code the summary describes.
  *
  * @module environments/reference-resolution/links
