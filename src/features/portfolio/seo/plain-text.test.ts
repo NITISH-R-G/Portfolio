@@ -32,6 +32,19 @@ describe("toPlainText", () => {
     )
   })
 
+  it("accepts every form of link title", () => {
+    expect(toPlainText("[a](https://x.example 'one') [b](https://x.example (two))")).toBe("a b")
+  })
+
+  it("resolves reference links and drops their definitions", () => {
+    const markdown = 'See [the study][s] and [notes].\n\n[s]: https://x.example/s "Study"\n[notes]: <https://x.example/n>'
+    expect(toPlainText(markdown)).toBe("See the study and notes.")
+  })
+
+  it("keeps words apart across breaking tags", () => {
+    expect(toPlainText("one<br>two<p>three</p><p>four</p> <b>fi</b>ve")).toBe("one two three four five")
+  })
+
   it("leaves ordinary punctuation and identifiers alone", () => {
     const text = "snake_case_name, FUTURE_DS_01, 2 * 3 * 4, a < b, #73 globally [sic]."
     expect(toPlainText(text)).toBe(text)
@@ -49,6 +62,14 @@ describe("metaDescription", () => {
     expect(metaDescription("I study B.S. Data Science. More follows here.", 30)).toBe(
       "I study B.S. Data Science."
     )
+  })
+
+  it.each([
+    "Work with Dr. Ada on engines.",
+    "Based in the U.S. Midwest region.",
+    "Many tools, e.g. Python and Git.",
+  ])("keeps the abbreviation inside one sentence: %s", (sentence) => {
+    expect(metaDescription(`${sentence} More follows here.`, sentence.length + 3)).toBe(sentence)
   })
 
   it("cuts an over-long first sentence between words", () => {

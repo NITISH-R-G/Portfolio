@@ -7,18 +7,37 @@
 export const META_DESCRIPTION_LIMIT = 200
 
 /** A URL in a Markdown link, allowing one level of parentheses, as in Wikipedia addresses. */
-const TARGET = String.raw`\((?:[^()\s]|\([^()\s]*\))*(?:\s+"[^"]*")?\)`
+const TARGET = String.raw`\((?:[^()\s]|\([^()\s]*\))*(?:\s+(?:"[^"]*"|'[^']*'|\([^()]*\)))?\s*\)`
 
 const IMAGE = new RegExp(String.raw`!\[([^\]]*)\]${TARGET}`, "g")
 const LINK = new RegExp(String.raw`\[((?:[^\[\]]|\[[^\[\]]*\])*)\]${TARGET}`, "g")
 
+/** A reference definition line, `[id]: address "title"`. */
+const DEFINITION = /^ {0,3}\[([^\]\n]+)\]:[ \t]*\S+(?:[ \t]+(?:"[^"\n]*"|'[^'\n]*'|\([^)\n]*\)))?[ \t]*\r?$/gm
+
+/** Tags that separate words even when no space surrounds them. */
+const BREAKING_TAG = /<\/?(?:br|p|div|li|ul|ol|h[1-6]|tr|td|th|table|blockquote|section|pre|hr)\b[^<>]*>/gi
+
+/** A full stop after one of these does not end a sentence: initials, "U.S.", "Dr.", "e.g.". */
+const SENTENCE_BREAK = /(?<=[.!?])(?<!\b(?:[A-Z]|Dr|Mr|Mrs|Ms|Prof|St|vs|e\.g|i\.e)\.)\s+(?=[A-Z0-9"(])/
+
 export function toPlainText(markdown: string): string {
+  const source = String(markdown ?? "")
+  const labels = new Set(
+    [...source.matchAll(DEFINITION)].map((match) => match[1].toLowerCase())
+  )
   return (
-    String(markdown ?? "")
+    source
+      .replace(DEFINITION, "")
       .replace(IMAGE, "$1")
       .replace(LINK, "$1")
       .replace(/\[([^\]]+)\]\[[^\]]*\]/g, "$1")
+      // A shortcut reference is only a link when a definition names it; "[sic]" stays.
+      .replace(/\[([^\[\]]+)\]/g, (whole, label: string) =>
+        labels.has(label.toLowerCase()) ? label : whole
+      )
       .replace(/<(https?:\/\/[^>\s]+)>/g, "$1")
+      .replace(BREAKING_TAG, " ")
       .replace(/<\/?[a-z][^<>]*>/gi, "")
       .replace(/^\s{0,3}(?:#{1,6}|>|[-*+]|\d+\.)\s+/gm, "")
       .replace(/`+([^`]+)`+/g, "$1")
@@ -42,8 +61,7 @@ export function metaDescription(
   const text = toPlainText(markdown)
   if (text.length <= limit) return text
 
-  // A full stop after a single capital is an initial or an abbreviation such as "B.S.".
-  const sentences = text.split(/(?<=[.!?])(?<!\b[A-Z]\.)\s+(?=[A-Z0-9"(])/)
+  const sentences = text.split(SENTENCE_BREAK)
   let kept = ""
   for (const sentence of sentences) {
     const next = kept ? `${kept} ${sentence}` : sentence
