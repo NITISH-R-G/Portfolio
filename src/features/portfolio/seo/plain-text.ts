@@ -37,11 +37,13 @@ function setCodeAside(markdown: string, code: string[]): string {
   // Text at even positions, backtick runs at odd ones.
   const parts = markdown.split(/(`+)/)
   let out = parts[0]
-  for (let open = 1; open < parts.length; open += 2) {
+  let open = 1
+  while (open < parts.length) {
     let close = open + 2
     while (close < parts.length && parts[close].length !== parts[open].length) close += 2
     if (close >= parts.length) {
       out += parts[open] + parts[open + 1]
+      open += 2
       continue
     }
     let contents = parts.slice(open + 1, close).join("")
@@ -50,7 +52,7 @@ function setCodeAside(markdown: string, code: string[]): string {
       contents = contents.slice(1, -1)
     }
     out += `\uE000${code.push(contents) - 1}\uE000${parts[close + 1]}`
-    open = close
+    open = close + 2
   }
   return out
 }
