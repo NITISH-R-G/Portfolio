@@ -11,7 +11,7 @@ import { defineConfig } from './src/core/config/types.js'
 export default defineConfig({
   identity: {
     name: 'Nitish R.G.',
-    headline: 'Software Engineering Student',
+    headline: 'I build environments and evals for AI agents',
     location: 'India',
     avatar: 'assets/profile.svg',
     availability: {
@@ -57,7 +57,7 @@ export default defineConfig({
     github: 'https://github.com/NITISH-R-G',
   },
   seo: {
-    keywords: ['software engineer', 'AI', 'machine learning', 'full-stack developer'],
+    keywords: ['software engineer', 'agent evaluation', 'reinforcement learning environments', 'machine learning'],
   },
   privacy: {
     obfuscateEmail: true,

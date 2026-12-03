@@ -1,0 +1,62 @@
+import assert from 'node:assert/strict'
+import fs from 'node:fs'
+import { describe, test } from 'node:test'
+
+import { formatEvidenceLinks, parseEvidenceLinks } from '../src/admin/evidence-links.js'
+import { REFERENCE_RESOLUTION_LINKS } from '../src/environments/reference-resolution/links.js'
+
+const read = (file) => fs.readFileSync(file, 'utf8')
+const manual = JSON.parse(read('src/data/manual.json'))
+const overrides = JSON.parse(read('src/data/overrides.json'))
+const evidence = manual.projects.flatMap((p) => p.links ?? [])
+
+describe('evidence links in the admin', () => {
+  test('survive a round trip', () => {
+    const list = [{ label: 'Tests | unit', url: 'https://example.com/a?x=1' }]
+    assert.deepEqual(parseEvidenceLinks(formatEvidenceLinks(list)), list)
+  })
+
+  test('drop blank lines and unsafe schemes, and name an unlabelled link after its host', () => {
+    assert.deepEqual(parseEvidenceLinks('\nbad | javascript:alert(1)\n| https://www.example.com/x\n'), [
+      { label: 'example.com', url: 'https://www.example.com/x' },
+    ])
+    assert.deepEqual(parseEvidenceLinks(''), [])
+    assert.equal(formatEvidenceLinks(undefined), '')
+  })
+})
+
+describe('the curated content', () => {
+  test('files linked in this and other repositories are pinned to a commit', () => {
+    for (const { url } of [...evidence, ...REFERENCE_RESOLUTION_LINKS]) {
+      assert.ok(url.startsWith('https://'), url)
+      if (url.includes('/blob/')) assert.match(url, /\/blob\/[0-9a-f]{40}\//, url)
+    }
+  })
+
+  test('evidence pointing at this repository names files that exist', () => {
+    for (const { url } of [...evidence, ...REFERENCE_RESOLUTION_LINKS]) {
+      const own = /NITISH-R-G\/Portfolio\/(?:blob|tree)\/[0-9a-f]{40}\/(.+)$/.exec(url)
+      if (own) assert.ok(fs.existsSync(own[1]), own[1])
+    }
+  })
+
+  test('withdrawn projects stay hidden and unmentioned', () => {
+    assert.doesNotMatch(JSON.stringify(manual), /road\s?sos|intelli[- ]?credit/i)
+    for (const id of ['github-roadsos', 'github-intelli-credit', 'github-intelli-credit-v1', 'github-intelli-credit-v2']) {
+      assert.ok(overrides.hidden.projects.includes(id), id)
+      assert.equal(overrides.records.projects[id], undefined, id)
+    }
+  })
+
+  test('has no em dashes', () => {
+    for (const file of ['src/data/manual.json', 'src/data/overrides.json', 'portfolio.config.js']) {
+      const text = JSON.stringify(file.endsWith('.json') ? JSON.parse(read(file)) : read(file).match(/'[^'\n]*'/g))
+      assert.ok(!text.includes('—'), file)
+    }
+  })
+
+  test('every project the order pins is either curated here or imported', () => {
+    const curated = new Set(manual.projects.map((p) => p.id))
+    for (const id of overrides.order.projects) assert.ok(curated.has(id), id)
+  })
+})
