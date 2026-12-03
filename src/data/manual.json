@@ -199,7 +199,7 @@
       "description": "An agent gets an instruction that refers to a shape by how it looks, and a document that hides every size and position. It buys that information one comparison at a time, edits exactly one element and submits; a deterministic verifier checks the final document. A scripted solver shows the tasks are solvable and two guessing shortcuts mostly fail. No language model has been evaluated on it yet.",
       "liveUrl": "https://nitish-r-g.github.io/Portfolio/environments/reference-resolution/",
       "featured": true,
-      "repository": "https://github.com/NITISH-R-G/Portfolio/tree/8b0cfbb340656d90cc1e3328641efd6f43cf4b2e/src/environments/reference-resolution",
+      "repository": "https://github.com/NITISH-R-G/Portfolio/tree/0675844561528a9411338b526d1aa8de18a11de8/src/environments/reference-resolution",
       "technologies": [
         "JavaScript"
       ],
@@ -213,23 +213,23 @@
         },
         {
           "label": "Task and limitations",
-          "url": "https://github.com/NITISH-R-G/Portfolio/blob/8b0cfbb340656d90cc1e3328641efd6f43cf4b2e/src/environments/reference-resolution/README.md"
+          "url": "https://github.com/NITISH-R-G/Portfolio/blob/0675844561528a9411338b526d1aa8de18a11de8/src/environments/reference-resolution/README.md"
         },
         {
           "label": "Verifier",
-          "url": "https://github.com/NITISH-R-G/Portfolio/blob/8b0cfbb340656d90cc1e3328641efd6f43cf4b2e/src/environments/reference-resolution/verifier.js"
+          "url": "https://github.com/NITISH-R-G/Portfolio/blob/0675844561528a9411338b526d1aa8de18a11de8/src/environments/reference-resolution/verifier.js"
         },
         {
           "label": "Tests",
-          "url": "https://github.com/NITISH-R-G/Portfolio/blob/8b0cfbb340656d90cc1e3328641efd6f43cf4b2e/tests/env-reference-resolution.test.js"
+          "url": "https://github.com/NITISH-R-G/Portfolio/blob/0675844561528a9411338b526d1aa8de18a11de8/tests/env-reference-resolution.test.js"
         },
         {
           "label": "Baseline results",
-          "url": "https://github.com/NITISH-R-G/Portfolio/blob/8b0cfbb340656d90cc1e3328641efd6f43cf4b2e/src/environments/reference-resolution/baselines.json"
+          "url": "https://github.com/NITISH-R-G/Portfolio/blob/0675844561528a9411338b526d1aa8de18a11de8/src/environments/reference-resolution/baselines.json"
         },
         {
           "label": "Source",
-          "url": "https://github.com/NITISH-R-G/Portfolio/tree/8b0cfbb340656d90cc1e3328641efd6f43cf4b2e/src/environments/reference-resolution"
+          "url": "https://github.com/NITISH-R-G/Portfolio/tree/0675844561528a9411338b526d1aa8de18a11de8/src/environments/reference-resolution"
         }
       ]
     },
