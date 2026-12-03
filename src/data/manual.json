@@ -161,7 +161,6 @@
       "description": "An OpenEnv environment where an agent dispatches electric vehicles across a simulated Bangalore charging network: route, defer or shift load over seeded episodes of 48 five-minute steps. The reward is broken into named components, with heuristic checks for reward hacking. A GRPO notebook for a smaller road routing variant and a LoRA adapter are public. My committed evaluations show the model policy matching the baseline, so I claim no improvement.",
       "repository": "https://github.com/NITISH-R-G/ev-grid-oracle",
       "liveUrl": "https://huggingface.co/spaces/NITISHRG15102007/ev-grid-oracle",
-      "preview": false,
       "featured": true,
       "links": [
         {
@@ -199,7 +198,6 @@
       "name": "Reference Resolution Environment",
       "description": "An agent gets an instruction that refers to a shape by how it looks, and a document that hides every size and position. It buys that information one comparison at a time, edits exactly one element and submits; a deterministic verifier checks the final document. A scripted solver shows the tasks are solvable and two guessing shortcuts mostly fail. No language model has been evaluated on it yet.",
       "liveUrl": "https://nitish-r-g.github.io/Portfolio/environments/reference-resolution/",
-      "preview": false,
       "featured": true,
       "repository": "https://github.com/NITISH-R-G/Portfolio/tree/8b0cfbb340656d90cc1e3328641efd6f43cf4b2e/src/environments/reference-resolution",
       "technologies": [
@@ -274,7 +272,6 @@
       "description": "An Android copilot I built and shipped solo: you ask in your own language and it highlights what to tap. It reads the accessibility tree and leaves the tapping to you, with a safety guard against risky plans. Most Deployable award, Strong Institutions track, Tech for Good 2026, GDG Coimbatore. It started at the Sarvam AI Epoch Buildathon.",
       "repository": "https://github.com/NITISH-R-G/ScreenSaathi",
       "liveUrl": "https://youtu.be/WbIwvIz-xqk",
-      "preview": false,
       "featured": true,
       "links": [
         {
@@ -368,8 +365,7 @@
       "name": "Portfolio Engine",
       "description": "The engine behind this site: source connectors, a typed profile with provenance and owner overrides, an admin with draft preview, and Markdown routes for agents. The interface is adapted from an MIT licensed open source portfolio, credited in the repository and footer. Supporting infrastructure work rather than an agent environment.",
       "repository": "https://github.com/NITISH-R-G/Portfolio",
-      "liveUrl": "https://nitish-r-g.github.io/Portfolio/",
-      "preview": false
+      "liveUrl": "https://nitish-r-g.github.io/Portfolio/"
     },
     {
       "id": "clicky",

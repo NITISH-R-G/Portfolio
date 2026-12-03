@@ -3,6 +3,7 @@ import fs from 'node:fs'
 import { describe, test } from 'node:test'
 
 import { formatEvidenceLinks, parseEvidenceLinks } from '../src/admin/evidence-links.js'
+import { buildPortfolio } from '../src/core/generate/build.js'
 import { REFERENCE_RESOLUTION_LINKS } from '../src/environments/reference-resolution/links.js'
 
 const read = (file) => fs.readFileSync(file, 'utf8')
@@ -22,6 +23,28 @@ describe('evidence links in the admin', () => {
     ])
     assert.deepEqual(parseEvidenceLinks(''), [])
     assert.equal(formatEvidenceLinks(undefined), '')
+  })
+})
+
+describe('the admin preview controls', () => {
+  const built = (overrides) =>
+    buildPortfolio({
+      config: { identity: { name: 'Ada' } },
+      manual: { projects: [{ id: 'engine', name: 'Engine', liveUrl: 'https://example.com' }] },
+      overrides,
+    }).profile.projects[0]
+
+  test('reach the built project', () => {
+    const project = built({
+      records: { projects: { engine: { preview: false, previewUrl: 'https://example.com/embed' } } },
+    })
+    assert.equal(project.preview, false)
+    assert.equal(project.previewUrl, 'https://example.com/embed')
+  })
+
+  test('refuse an unsafe preview URL', () => {
+    const project = built({ records: { projects: { engine: { previewUrl: 'javascript:alert(1)' } } } })
+    assert.equal(project.previewUrl, undefined)
   })
 })
 

@@ -20,6 +20,18 @@
       },
       "github-graph-engineering-skills": {
         "description": "Agent skills on loop and graph engineering."
+      },
+      "github-ev-grid-oracle": {
+        "preview": false
+      },
+      "reference-resolution": {
+        "preview": false
+      },
+      "github-screensaathi": {
+        "preview": false
+      },
+      "github-portfolio": {
+        "preview": false
       }
     }
   },
