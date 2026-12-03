@@ -47,7 +47,7 @@ environment. The server process is then the trusted host.
 Needs Node 20 or later and Python 3.10 or later.
 
 ```bash
-pip install openenv-core==0.2.3 pytest
+pip install --only-binary :all: --require-hashes -r adapters/openenv/requirements.lock
 ```
 
 ```bash

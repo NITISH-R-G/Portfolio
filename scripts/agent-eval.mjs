@@ -62,34 +62,35 @@ const AGENT_SCRIPTS = Object.freeze({
   'stand-in': { runtime: process.execPath, script: 'tests/helpers/stand-in-agent.mjs' },
 })
 
-/** Flags handed to the model process, each checked before it gets there. */
-function modelFlags() {
+/** Settings handed to the model process, each checked before it gets there. */
+function modelOptions() {
   const plain = (name) => {
     const value = args[name]
     if (value !== undefined && !/^[\w][\w./:-]*$/.test(value)) throw new Error(`--${name} has unexpected characters`)
-    return value === undefined ? [] : [`--${name}`, value]
+    return value ?? null
   }
-  return [
-    ...plain('model'),
-    ...plain('revision'),
-    '--max-new-tokens',
-    String(integer('max-tokens', 1)),
-    '--temperature',
-    String(Number(args.temperature)),
-    ...(args['load-in-4bit'] ? ['--load-in-4bit'] : []),
-  ]
+  return {
+    model: plain('model'),
+    revision: plain('revision'),
+    maxNewTokens: integer('max-tokens', 1),
+    temperature: Number(args.temperature),
+    loadIn4bit: args['load-in-4bit'],
+  }
 }
 
 /**
- * A model running in a child process. One JSON request per line on stdin, one JSON reply per line
- * on stdout. The child is sent the prompts and nothing else. Only the scripts listed above can be
- * run.
+ * A model running in a child process. One JSON message per line on stdin, one JSON reply per line
+ * on stdout. The first message holds the settings and the rest are requests: the child is sent
+ * those and the prompts, nothing else. Only the scripts listed above can be run, and nothing typed
+ * on the command line becomes one of their arguments.
  */
 function processAgent(kind) {
   const { runtime, script } = AGENT_SCRIPTS[kind]
   const env = { ...process.env, HF_HUB_OFFLINE: '1', TRANSFORMERS_OFFLINE: '1' }
   delete env.ENV_EVAL_SECRET
-  const child = spawn(runtime, [script, ...modelFlags()], { env, stdio: ['pipe', 'pipe', 'inherit'] })
+  const options = modelOptions()
+  const child = spawn(runtime, [script], { env, stdio: ['pipe', 'pipe', 'inherit'] })
+  child.stdin.write(`${JSON.stringify({ options })}\n`)
   const lines = createInterface({ input: child.stdout })[Symbol.asyncIterator]()
   const read = async () => {
     const { value, done } = await lines.next()
@@ -103,7 +104,7 @@ function processAgent(kind) {
     kind: kind === 'local' ? 'model' : 'test-double',
     name: kind,
     deterministic: false,
-    meta: { script, flags: modelFlags() },
+    meta: { script, options },
     async load() {
       const hello = await ready
       this.name = hello.model

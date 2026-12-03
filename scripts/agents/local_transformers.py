@@ -1,30 +1,40 @@
 """A local Hugging Face chat model as a harness agent.
 
-Speaks one JSON object per line: {"id", "system", "prompt"} in, {"id", "text", "usage"} out.
-The first line printed describes the model. Weights are read from the local cache only; this
-script never downloads anything.
+Speaks one JSON object per line. The first line in holds the settings, {"options": {"model",
+"revision", "maxNewTokens", "temperature", "loadIn4bit"}}. After that: {"id", "system", "prompt"}
+in, {"id", "text", "usage"} out. The first line printed describes the model. Weights are read from
+the local cache only; this script never downloads anything.
 
-    python scripts/agents/local_transformers.py --model unsloth/Qwen2.5-3B-Instruct
+Started by the harness:
+
+    node scripts/agent-eval.mjs --agent local --model unsloth/Qwen2.5-3B-Instruct
 """
 
-import argparse
 import json
 import sys
+from types import SimpleNamespace
 
 import torch
 import transformers
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
 
+def read_settings(line):
+    options = json.loads(line)["options"]
+    if not options.get("model"):
+        raise SystemExit("a model is required: a cached model id or local directory")
+    return SimpleNamespace(
+        model=options["model"],
+        revision=options.get("revision"),
+        max_new_tokens=int(options.get("maxNewTokens", 96)),
+        temperature=float(options.get("temperature", 0.0)),
+        sampling_seed=int(options.get("samplingSeed", 0)),
+        load_in_4bit=bool(options.get("loadIn4bit")),
+    )
+
+
 def main():
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--model", required=True, help="cached model id or local directory")
-    parser.add_argument("--revision", default=None)
-    parser.add_argument("--max-new-tokens", type=int, default=96)
-    parser.add_argument("--temperature", type=float, default=0.0)
-    parser.add_argument("--sampling-seed", type=int, default=0)
-    parser.add_argument("--load-in-4bit", action="store_true")
-    args = parser.parse_args()
+    args = read_settings(sys.stdin.readline())
 
     torch.manual_seed(args.sampling_seed)
     where = {"revision": args.revision, "local_files_only": True}
@@ -61,7 +71,7 @@ def main():
         flush=True,
     )
 
-    for line in sys.stdin:
+    for line in iter(sys.stdin.readline, ""):
         request = json.loads(line)
         try:
             messages = [

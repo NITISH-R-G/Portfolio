@@ -1,0 +1,4 @@
+# Regenerate the lock after editing:
+# uv pip compile adapters/openenv/requirements.in --universal --python-version 3.12 --generate-hashes --only-binary :all: -o adapters/openenv/requirements.lock
+openenv-core==0.2.3
+pytest

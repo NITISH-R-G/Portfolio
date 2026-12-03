@@ -276,6 +276,8 @@ describe('harness: command line', () => {
       const summary = readSummary(name)
       assert.equal(summary.agent.kind, 'test-double')
       assert.equal(summary.agent.meta.sawSecret, false)
+      assert.deepEqual(summary.agent.meta.argv, [])
+      assert.equal(summary.agent.meta.received.maxNewTokens, 128)
       assert.equal(summary.cells[0].failures['submitted-without-editing'], 2)
     } finally {
       fs.rmSync(runFolder(name), { recursive: true, force: true })
