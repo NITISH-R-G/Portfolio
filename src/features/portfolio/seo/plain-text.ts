@@ -15,8 +15,16 @@ const LINK = new RegExp(String.raw`\[((?:[^\[\]]|\[[^\[\]]*\])*)\]${TARGET}`, "g
 /** A reference definition line, `[id]: address "title"`. */
 const DEFINITION = /^ {0,3}\[([^\]\n]+)\]:[ \t]*\S+(?:[ \t]+(?:["'(].*)?)?$/gm
 
+/** The rest of a tag after its name. A quoted attribute value may hold `<` or `>`. */
+const ATTRIBUTES = String.raw`(?:"[^"]*"|'[^']*'|[^<>"'])*>`
+const TAG = String.raw`<\/?[a-z]${ATTRIBUTES}`
+const ANY_TAG = new RegExp(TAG, "gi")
+
 /** Tags that separate words even when no space surrounds them. */
-const BREAKING_TAG = /<\/?(?:br|p|div|li|ul|ol|h[1-6]|tr|td|th|table|blockquote|section|pre|hr)\b[^<>]*>/gi
+const BREAKING_TAG = new RegExp(
+  String.raw`<\/?(?:br|p|div|li|ul|ol|h[1-6]|tr|td|th|table|blockquote|section|pre|hr)\b${ATTRIBUTES}`,
+  "gi"
+)
 
 /** A full stop after one of these does not end a sentence: initials, "U.S.", "Dr.", "e.g.". */
 const ABBREVIATION = String.raw`\b(?:[A-Z]|Dr|Mr|Mrs|Ms|Prof|St|vs|e\.g|i\.e)\.`
@@ -52,7 +60,7 @@ function unpad(contents: string): string {
 function setCodeAside(markdown: string, code: string[]): string {
   const aside = (contents: string) => `\uE000${code.push(contents) - 1}\uE000`
   // An escaped backslash or backtick, a tag, or a backtick run: whichever starts first.
-  const tokens = /\\[\\`]|<\/?[a-z][^<>]*>|`+/gi
+  const tokens = new RegExp("\\\\[\\\\`]|" + TAG + "|`+", "gi")
   let out = ""
   let copied = 0
   for (let match = tokens.exec(markdown); match; match = tokens.exec(markdown)) {
@@ -92,7 +100,7 @@ export function toPlainText(markdown: string): string {
       )
       .replace(/<(https?:\/\/[^>\s]+)>/g, "$1")
       .replace(BREAKING_TAG, " ")
-      .replace(/<\/?[a-z][^<>]*>/gi, "")
+      .replace(ANY_TAG, "")
       .replace(/^\s{0,3}(?:#{1,6}|>|[-*+]|\d+\.)\s+/gm, "")
       // Backticks left over had no matching run.
       .replaceAll("`", "")

@@ -62,6 +62,13 @@ describe("toPlainText", () => {
     expect(toPlainText('`<span title="`"> end')).toBe('<span title=""> end')
   })
 
+  it("reads past angle brackets inside quoted attributes", () => {
+    expect(toPlainText('<span title="> `">one</span> and <span title="> `">two</span>.')).toBe(
+      "one and two."
+    )
+    expect(toPlainText("one<br title='<>'>two <a title='>'>three</a>")).toBe("one two three")
+  })
+
   it("accepts every form of link title", () => {
     expect(toPlainText("[a](https://x.example 'one') [b](https://x.example (two))")).toBe("a b")
   })
@@ -122,7 +129,9 @@ describe("metaDescription", () => {
 
   it("stays quick on long runs of markup characters", () => {
     const started = Date.now()
-    for (const run of ["[", "`", " ,", "[a]("]) metaDescription(`${run.repeat(5000)}x`)
+    for (const run of ["[", "`", " ,", "[a](", "<a ", '<a "', "<p '"]) {
+      metaDescription(`${run.repeat(5000)}x`)
+    }
     expect(Date.now() - started).toBeLessThan(2000)
   })
 })
