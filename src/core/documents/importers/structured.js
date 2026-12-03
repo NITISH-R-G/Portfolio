@@ -31,7 +31,7 @@ const structuredImporter = {
         return {
           ok: false,
           reason: 'That YAML uses features this reader does not support (anchors, multi-line blocks, or flow maps).',
-          hint: 'Convert it to JSON first — `npx js-yaml file.yaml > file.json` — and import that.',
+          hint: 'Convert it to JSON first. Run `npx js-yaml file.yaml > file.json`, and import that.',
         }
       }
     } else {

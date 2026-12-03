@@ -58,12 +58,12 @@ export function ProjectItem({
             </h3>
 
             <dl className="text-sm text-muted-foreground">
-              <dt className="sr-only">Period</dt>
+              <dt className="sr-only">{project.statusLabel ? "Status" : "Period"}</dt>
               <dd className="flex items-center gap-0.5">
-                <span>{start}</span>
-                {!isSinglePeriod && (
+                <span>{project.statusLabel ?? start}</span>
+                {!project.statusLabel && !isSinglePeriod && (
                   <>
-                    <span className="font-mono">—</span>
+                    <span className="font-mono">–</span>
                     {isOngoing ? (
                       <InfinityIcon
                         className="size-4.5 translate-y-[0.5px]"
@@ -78,24 +78,26 @@ export function ProjectItem({
             </dl>
           </div>
 
-          <Tooltip>
-            <TooltipTrigger
-              render={
-                <a
-                  className="relative flex size-6 shrink-0 items-center justify-center text-muted-foreground after:absolute after:-inset-2 hover:text-foreground"
-                  href={addQueryParams(project.link, UTM_PARAMS)}
-                  target="_blank"
-                  rel="noopener"
-                  aria-label="Open project"
-                >
-                  <LinkIcon className="pointer-events-none size-4" />
-                </a>
-              }
-            />
-            <TooltipContent>
-              <p>Open project</p>
-            </TooltipContent>
-          </Tooltip>
+          {project.link && (
+            <Tooltip>
+              <TooltipTrigger
+                render={
+                  <a
+                    className="relative flex size-6 shrink-0 items-center justify-center text-muted-foreground after:absolute after:-inset-2 hover:text-foreground"
+                    href={addQueryParams(project.link, UTM_PARAMS)}
+                    target="_blank"
+                    rel="noopener"
+                    aria-label="Open project"
+                  >
+                    <LinkIcon className="pointer-events-none size-4" />
+                  </a>
+                }
+              />
+              <TooltipContent>
+                <p>Open project</p>
+              </TooltipContent>
+            </Tooltip>
+          )}
 
           <div className="shrink-0 text-muted-foreground [&_svg]:size-4">
             <CollapsibleChevronsUpDownIcon duration={0.15} />
@@ -120,6 +122,26 @@ export function ProjectItem({
             <p className="text-sm text-pretty text-muted-foreground">
               {project.description}
             </p>
+          )}
+
+          {project.links && project.links.length > 0 && (
+            <ul
+              className="flex flex-wrap gap-x-4 gap-y-1 text-sm"
+              aria-label={`Evidence for ${project.title}`}
+            >
+              {project.links.map((evidence) => (
+                <li key={evidence.url}>
+                  <a
+                    className="link-underline"
+                    href={evidence.url}
+                    target="_blank"
+                    rel="noopener"
+                  >
+                    {evidence.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
           )}
 
           {project.skills.length > 0 && (

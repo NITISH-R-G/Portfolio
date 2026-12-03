@@ -1,5 +1,3 @@
-import { compareDesc } from "date-fns"
-
 import { CollapsibleList } from "@/components/collapsible-list"
 import {
   Panel,
@@ -16,10 +14,6 @@ import { AwardItem } from "./award-item"
 const ID = "awards"
 
 export function Awards({ awards = AWARDS }: { awards?: Award[] }) {
-  const sorted = [...awards].sort((a, b) =>
-    compareDesc(new Date(a.date), new Date(b.date))
-  )
-
   return (
     <Panel id={ID}>
       <PanelHeader>
@@ -31,7 +25,8 @@ export function Awards({ awards = AWARDS }: { awards?: Award[] }) {
       </PanelHeader>
 
       <CollapsibleList
-        items={sorted}
+        // Already newest first from the engine, with the owner's pinned order applied.
+        items={awards}
         max={6}
         keyExtractor={(item) => item.id}
         renderItem={(item) => <AwardItem award={item} />}

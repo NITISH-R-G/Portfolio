@@ -82,6 +82,11 @@
  */
 
 /**
+ * @typedef {object} SkillsConfig
+ * @property {boolean} [derive]  `false` lists only the skills declared by hand.
+ */
+
+/**
  * @typedef {object} DeploymentConfig
  * @property {'github-pages'|'vercel'|'netlify'|'cloudflare'|'static'} [target]
  */
@@ -121,6 +126,7 @@
  * @property {AnalyticsConfig} [analytics]
  * @property {PrivacyConfig} [privacy]
  * @property {FeatureConfig} [features]
+ * @property {SkillsConfig} [skills]
  * @property {DeploymentConfig} [deployment]
  * @property {AdminConfig} [admin]
  */

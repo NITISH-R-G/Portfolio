@@ -236,6 +236,8 @@
  * @property {number} [watchers]
  * @property {string} [primaryLanguage]
  * @property {string[]} [topics]
+ * @property {boolean} [preview]       `false` switches the card's embedded preview off.
+ * @property {string} [previewUrl]     Framed instead of `liveUrl` when set.
  * @property {boolean} [showcase]      Render this project in the showcase section — the large
  *                                     visual grid, as opposed to the compact project list. Set
  *                                     by the owner; nothing infers it.

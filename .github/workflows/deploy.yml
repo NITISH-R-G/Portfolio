@@ -7,6 +7,11 @@ name: Deploy portfolio
 on:
   push:
     branches: ["main"]
+  # Builds and tests the change without publishing it. A pull request used to get no build at all
+  # here, so a workflow edit could only be validated by merging it. The `deploy` job below is
+  # skipped for this event, and the github-pages environment only admits `main` regardless.
+  pull_request:
+    branches: ["main"]
   workflow_dispatch:
   # A portfolio should not go stale because its owner stopped running `pnpm run import`.
   # This refreshes the data weekly. Remove the block if you prefer to import by hand.
@@ -18,8 +23,10 @@ permissions:
   pages: write
   id-token: write
 
+# Deployments queue in `pages`. A pull request builds in its own group, because a newer run
+# replaces a pending one in the same group and could displace a deployment that is waiting.
 concurrency:
-  group: "pages"
+  group: ${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || 'pages' }}
   cancel-in-progress: false
 
 jobs:
@@ -143,6 +150,7 @@ jobs:
 
   deploy:
     needs: build
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
 
     environment:

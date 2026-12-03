@@ -11,7 +11,7 @@ export const dynamic = "force-static"
 
 /**
  * Upstream this enumerates his docs, blocks and blog posts. A portfolio built from connector
- * data is a single page, so that is what the sitemap says.
+ * data is one page, plus the pages written here by hand, so those are what the sitemap says.
  */
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
@@ -20,6 +20,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       lastModified: new Date(),
       changeFrequency: "weekly",
       priority: 1,
+    },
+    {
+      url: absoluteUrl("/environments/reference-resolution/"),
+      lastModified: new Date(),
+      changeFrequency: "monthly",
+      priority: 0.6,
     },
   ]
 }

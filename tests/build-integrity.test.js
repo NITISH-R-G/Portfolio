@@ -75,6 +75,12 @@ describe('generated files are a guaranteed dependency of the build', () => {
 describe('the deployment workflow refuses to ship a degraded site', () => {
   const workflow = readFileSync(join(ROOT, '.github', 'workflows', 'deploy.yml'), 'utf8')
 
+  test('it builds pull requests but never publishes them', () => {
+    assert.match(workflow, /\n {2}pull_request:\r?\n {4}branches: \["main"\]/)
+    const deploy = workflow.slice(workflow.indexOf('  deploy:'))
+    assert.match(deploy, /\n {4}if: github\.event_name != 'pull_request'/)
+  })
+
   test('it generates the semantic index before building', () => {
     const embed = workflow.indexOf('run: pnpm embed')
     const build = workflow.indexOf('run: pnpm build')
@@ -117,4 +123,10 @@ describe('the deployment workflow refuses to ship a degraded site', () => {
     assert.ok(at('run: pnpm build') < at('upload-pages-artifact'))
     assert.ok(at('upload-pages-artifact') < at('deploy-pages'))
   })
+})
+
+test('a pull request build cannot displace a pending deployment', () => {
+  const workflow = readFileSync('.github/workflows/deploy.yml', 'utf8')
+  assert.match(workflow, /group: \$\{\{ github\.event_name == 'pull_request' && format\('pr-\{0\}'/)
+  assert.match(workflow, /\|\| 'pages' \}\}/)
 })

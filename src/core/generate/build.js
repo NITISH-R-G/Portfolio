@@ -10,6 +10,7 @@
  */
 
 import { applyOverrides } from '../schema/merge.js'
+import { normalizeProfile } from '../schema/profile.js'
 import { resolveIdentity } from '../identity/resolve.js'
 import { validateIdentity } from '../identity/validate.js'
 import { toLayer } from '../documents/store.js'
@@ -124,7 +125,13 @@ export function buildPortfolio(input = {}) {
 
   /* 5. Derive. --------------------------------------------------------------- */
 
-  profile.skills = deriveSkills(profile)
+  // With derivation off, the list is exactly what was written by hand. Imported sources declare
+  // skills too, so theirs are dropped first; their evidence still attaches to the names kept.
+  if (config.skills?.derive === false) {
+    profile.skills = deriveSkills({ ...profile, skills: normalizeProfile(input.manual ?? {}).skills }, { maxSkills: 0 })
+  } else {
+    profile.skills = deriveSkills(profile)
+  }
 
   /**
    * Skill overrides are re-applied here, after derivation, for the same reason ordering is

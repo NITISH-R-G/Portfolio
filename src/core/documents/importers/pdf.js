@@ -75,7 +75,7 @@ const pdfImporter = {
       // words. Shipping those as "extracted from your résumé" would be fabrication.
       return {
         ok: false,
-        reason: 'Text was found but could not be decoded — this PDF uses embedded font encodings this reader cannot map.',
+        reason: 'Text was found but could not be decoded: this PDF uses embedded font encodings this reader cannot map.',
         hint: 'Export the document as .docx or .md and import that instead.',
       }
     }

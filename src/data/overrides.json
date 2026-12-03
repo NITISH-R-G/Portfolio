@@ -9,10 +9,72 @@
         "showcase": true,
         "category": "Interactive"
       },
-      "github-intelli-credit-v2": {
-        "showcase": true,
-        "category": "AI"
+      "github-leadmorph-ai": {
+        "description": "Imports and normalises CSV lead data into a CRM format. A TypeScript pnpm monorepo."
+      },
+      "github-agent-memory-protocol": {
+        "description": "Git committed memory files for AI coding agents, meant to survive switching models, providers and editors."
+      },
+      "github-skills-i-use": {
+        "description": "A curated collection of agent skills for coding assistants."
+      },
+      "github-graph-engineering-skills": {
+        "description": "Agent skills on loop and graph engineering."
+      },
+      "github-ev-grid-oracle": {
+        "preview": false
+      },
+      "reference-resolution": {
+        "preview": false
+      },
+      "github-screensaathi": {
+        "preview": false
+      },
+      "github-portfolio": {
+        "preview": false
       }
     }
+  },
+  "hidden": {
+    "projects": [
+      "github-roadsos",
+      "github-intelli-credit",
+      "github-intelli-credit-v1",
+      "github-intelli-credit-v2"
+    ]
+  },
+  "order": {
+    "projects": [
+      "github-ev-grid-oracle",
+      "github-svg-ambiguity-bench",
+      "github-screensaathi",
+      "multi-modal-evidence-review",
+      "support-resolution-engine",
+      "github-portfolio",
+      "reference-resolution",
+      "brozer"
+    ],
+    "experience": [
+      "exp-auric",
+      "exp-codestreak",
+      "exp-infosys",
+      "exp-scj",
+      "exp-evoastra",
+      "exp-encolink",
+      "exp-suvidha"
+    ],
+    "achievements": [
+      "award-openenv",
+      "award-1",
+      "award-orchestrate-aug",
+      "award-sql",
+      "award-speaker",
+      "award-3",
+      "award-2",
+      "award-hacknation",
+      "award-colosseum",
+      "award-gpe",
+      "award-ambassador"
+    ]
   }
 }

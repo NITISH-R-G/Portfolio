@@ -71,7 +71,7 @@ export function deriveDescription(profile) {
   const headline = profile.identity?.headline
   const parts = []
 
-  if (headline) parts.push(`${name} — ${headline}.`)
+  if (headline) parts.push(`${name}: ${headline.replace(/\.$/, '')}.`)
   else parts.push(`Portfolio of ${name}.`)
 
   /** @type {string[]} */
@@ -113,7 +113,7 @@ export function generateSeo(profile, config) {
 
   const name = profile.identity?.name || site.title || 'Portfolio'
   const headline = profile.identity?.headline || ''
-  const title = site.title || [name, headline].filter(Boolean).join(' — ')
+  const title = site.title || [name, headline].filter(Boolean).join(' | ')
   const description = site.description || deriveDescription(profile)
 
   const canonical = baseUrl || ''
@@ -135,7 +135,7 @@ export function generateSeo(profile, config) {
   if (canonical) meta.push({ property: 'og:url', content: canonical })
   if (ogImage) {
     meta.push({ property: 'og:image', content: ogImage })
-    meta.push({ property: 'og:image:alt', content: `${name}${headline ? ` — ${headline}` : ''}` })
+    meta.push({ property: 'og:image:alt', content: `${name}${headline ? `: ${headline}` : ''}` })
   }
 
   meta.push({ name: 'twitter:card', content: ogImage ? 'summary_large_image' : 'summary' })

@@ -434,7 +434,7 @@ describe('seo generation', () => {
       projects: [{ name: 'a' }, { name: 'b' }],
       skills: [{ name: 'Rust' }, { name: 'Go' }],
     }))
-    assert.match(description, /Ada — Engineer/)
+    assert.match(description, /Ada: Engineer/)
     assert.match(description, /2 projects/)
     assert.ok(description.length <= 161)
   })
@@ -449,7 +449,7 @@ describe('seo generation', () => {
   test('generates canonical, og and twitter tags from config', () => {
     const seo = generateSeo(profileOf({ identity: { name: 'Ada Lovelace', headline: 'Systems Engineer' } }), config)
     assert.equal(seo.canonical, 'https://ada.dev/')
-    assert.equal(seo.title, 'Ada Lovelace — Systems Engineer')
+    assert.equal(seo.title, 'Ada Lovelace | Systems Engineer')
     assert.ok(seo.meta.some((m) => m.property === 'og:title' && m.content === seo.title))
     assert.ok(seo.meta.some((m) => m.name === 'twitter:card'))
   })

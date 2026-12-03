@@ -296,7 +296,8 @@ export function deriveSkills(profile, options = {}) {
     }
 
     out.push({
-      name: entry.name,
+      // A declared spelling beats an imported one: a repository topic is always lower case.
+      name: existing?.name ?? entry.name,
       category: existing?.category ?? categorizeSkill(entry.name),
       ...(existing?.proficiency !== undefined ? { proficiency: existing.proficiency } : {}),
       ...(existing?.source ? { source: existing.source } : {}),

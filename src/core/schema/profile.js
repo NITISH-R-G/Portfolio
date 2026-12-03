@@ -415,6 +415,10 @@ const project = (o) => {
     // Owner-set, never inferred: which projects get the large visual treatment, and how they
     // are grouped there. See `features/portfolio/components/showcase`.
     showcase: typeof o.showcase === 'boolean' ? o.showcase : undefined,
+    // The embedded preview: `false` switches it off, `previewUrl` frames something other than
+    // the hosted URL. The admin has offered both all along; unmodelled, both were dropped here.
+    preview: typeof o.preview === 'boolean' ? o.preview : undefined,
+    previewUrl: url(o.previewUrl),
     category: str(o.category),
     featured: typeof o.featured === 'boolean' ? o.featured : undefined,
     featureScore: num(o.featureScore),

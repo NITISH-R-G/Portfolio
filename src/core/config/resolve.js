@@ -124,6 +124,7 @@ export function resolveConfig(userConfig) {
     ['identity', defaults.identity], ['site', defaults.site], ['theme', defaults.theme],
     ['layout', defaults.layout], ['animations', defaults.animations], ['seo', defaults.seo],
     ['analytics', defaults.analytics], ['privacy', defaults.privacy], ['features', defaults.features],
+    ['skills', defaults.skills],
     ['deployment', defaults.deployment], ['sections', defaults.sections],
     ['sectionOptions', {}], ['dataSources', {}], ['socialLinks', {}],
   ])) {
@@ -176,7 +177,7 @@ export function resolveConfig(userConfig) {
   if (!config.site.title) {
     config.site.title = [config.identity.name, config.identity.headline]
       .filter(Boolean)
-      .join(' — ') || 'Portfolio'
+      .join(' | ') || 'Portfolio'
   }
   if (!config.site.description) {
     config.site.description = config.identity.summary || ''

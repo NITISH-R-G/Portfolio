@@ -10,9 +10,9 @@ import { defineConfig } from './src/core/config/types.js'
  */
 export default defineConfig({
   identity: {
-    name: 'Nitish R.G.',
-    headline: 'Software Engineering Student',
-    location: 'India',
+    name: 'Nitish R G',
+    headline: 'I build AI agents and the systems that test them',
+    location: 'Coimbatore, India',
     avatar: 'assets/profile.svg',
     availability: {
       status: 'open',
@@ -25,7 +25,7 @@ export default defineConfig({
       ],
       preferredLocations: ['Remote', 'India'],
       responseTime: 'Usually responds within 24 hours',
-      currentAffiliation: 'B.S. Data Science @ IIT Madras',
+      currentAffiliation: 'Computer Vision Research Intern @ Auric AI Labs',
     },
     contact: {
       email: 'nitishrg.8220psgps2020@gmail.com',
@@ -55,9 +55,15 @@ export default defineConfig({
   },
   socialLinks: {
     github: 'https://github.com/NITISH-R-G',
+    linkedin: 'https://linkedin.com/in/nitish-r-g-15-10-2007-rgn',
   },
   seo: {
-    keywords: ['software engineer', 'AI', 'machine learning', 'full-stack developer'],
+    keywords: ['reinforcement learning environments', 'OpenEnv', 'agent evaluation', 'agentic AI'],
+  },
+  // The stack is the hand-written list only. Technologies stay visible on the project they
+  // belong to without being promoted into it by the importer.
+  skills: {
+    derive: false,
   },
   privacy: {
     obfuscateEmail: true,

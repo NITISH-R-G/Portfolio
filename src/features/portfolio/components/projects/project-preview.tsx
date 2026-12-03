@@ -97,7 +97,7 @@ export function ProjectPreview({
     <PreviewShell className={className}>
       <iframe
         src={url}
-        title={`${title} — live preview`}
+        title={`${title}: live preview`}
         loading="lazy"
         // A third-party document: denied same-origin access to this page, and denied top-level
         // navigation so a project cannot redirect the portfolio out from under the visitor.
