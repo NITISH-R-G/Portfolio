@@ -27,7 +27,8 @@ jobs:
           python-version: '3.12'
 
       - name: Install the tested OpenEnv version
-        run: pip install --only-binary :all: --require-hashes -r adapters/openenv/requirements.lock
+        run: |
+          pip install --only-binary :all: --require-hashes -r adapters/openenv/requirements.lock
 
       - name: Conformance tests
         run: python -m pytest adapters/openenv -q -p no:cacheprovider
