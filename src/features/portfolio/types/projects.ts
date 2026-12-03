@@ -12,7 +12,9 @@ export type Project = {
     /** End date; leave undefined for "Present". */
     end?: string
   }
-  /** Public URL (site, repository, demo, or video). */
+  /** Added by the fork. Shown instead of the period, for unfinished work with no dates. */
+  statusLabel?: string
+  /** Public URL (site, repository, demo, or video). Empty means there is nothing to open. */
   link: string
   /** Added by the fork. Named evidence beyond `link`: source files, tests, results, demos. */
   links?: { label: string; url: string }[]

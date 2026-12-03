@@ -430,6 +430,7 @@ export function toProjects(p: EngineProfile): Project[] {
           ? {}
           : { end: period(project.updatedAt) }),
       },
+      ...(project.status === 'wip' && !project.date ? { statusLabel: 'In progress' } : {}),
       link: project.liveUrl || project.repository || project.links?.[0]?.url || '',
       links: (project.links ?? []).map(({ label, url }: { label: string; url: string }) => ({ label, url })),
       skills: project.technologies ?? [],

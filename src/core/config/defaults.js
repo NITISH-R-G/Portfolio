@@ -348,6 +348,11 @@ export function defaultConfig() {
       showDataProvenance: true,
     },
 
+    skills: {
+      /** Add skills inferred from imported repositories to the hand-written list. */
+      derive: true,
+    },
+
     features: {
       /** Serve the local builder at /admin.html in dev. */
       admin: true,

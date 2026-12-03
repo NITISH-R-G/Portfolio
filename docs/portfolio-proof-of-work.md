@@ -20,17 +20,24 @@ reproduced here. C: transferable engineering, not RL. D: unsupported, kept off t
 | LoRA adapter published | Hugging Face `NITISHRG15102007/ev-oracle-lora` | B | Blank model card. |
 | No measured improvement over baseline | `artifacts/fair_eval_results.json` (25 episodes), `training/eval_results.json` | A | The model policy can fall back to the baseline. |
 
-**Known defect, not yet fixed upstream.** In `reward.py`, the teleportation and state of charge
-check reads `ev`, a loop variable left over from an earlier loop, where `ev_req` is meant. The
-time window detail has the same problem. Do not present the anti hacking checks as verified.
+**Defect found in the audit.** In `reward.py`, the teleportation and state of charge check reads
+`ev`, a loop variable left over from an earlier loop, where `ev_req` is meant. The time window
+detail has the same problem. The fix is
+[a draft pull request](https://github.com/NITISH-R-G/ev-grid-oracle/pull/250), open and unmerged.
+The site says exactly that and does not present the checks as verified. In 6,798 random routes the
+teleportation check fired under neither version, and the committed `training/eval_results.json`
+did not reproduce on the main branch before the fix.
 
-### Reference resolution environment, in this repository
+### Reference resolution environment, in this repository, at `a14fd45`
 
 | Claim | Evidence | Class | Limitation |
 | --- | --- | --- | --- |
 | Seeded environment with hidden state and a comparison budget | `src/environments/reference-resolution/` | A | Synthetic scenes. |
 | Deterministic end state verifier | `verifier.js`, `tests/env-reference-resolution.test.js` | A | Shares a resolver with the generator; cross checked by a second oracle by the same author. |
-| Scripted solver succeeds; shortcuts mostly fail | `baselines.json`, `node scripts/env-eval.mjs` | A | No model evaluated. Seed plus source reveals answers. |
+| 1,000 seeds per level: solver 100%, guess 5.0 to 12.2%, attribute shortcut 12.2 to 30.8% | `baselines.json`, `node scripts/env-eval.mjs` | A | Scripted policies only. |
+| Keyed generation for held out runs | `scene.js`, `src/environments/harness/` | A | In public mode, including the browser demo, seed plus source reveals answers. |
+| OpenEnv adapter with conformance tests | `adapters/openenv/` | A | OpenEnv 0.2.3. A thin bridge. Not Gymnasium or HackerRank. |
+| No language model evaluated | `docs/model-evaluation-proposal.md` | A | |
 
 ### svg-ambiguity-bench, at `305ae55`
 
@@ -72,11 +79,23 @@ automatically.
 Portfolio Engine (provenance, overrides, tests, CI) and the Windows port in the `clicky` fork
 (17 commits by the author on top of `farzaa/clicky`; upstream pull request closed unmerged).
 
-## Competition results
+## Stated by the author (class B)
 
-Stated as given by the author (class B): HackerRank Orchestrate June 2026, #73 globally, top 5%,
-Silver. May 2026, #384 globally, top 29%. Placements are about the competition and are not
-evidence about any one repository.
+Competition results: HackerRank Orchestrate June 2026, #73 globally, top 5%, Silver; August 2026,
+#162 globally, top 9%, Bronze; May 2026, #384 globally, top 29%. No. 1 globally on the HackerRank
+SQL practice leaderboard. Team leader of CODESTREAK, top 800 of 31,000+ teams, Meta PyTorch
+OpenEnv Hackathon. 1 of 5 speakers from 3,300+ applicants, Claude Code Builders Conference by
+Anthropic, Bangalore, 2026. Placements are about the competition and are not evidence about any
+one repository.
+
+Experience, education, leadership, memberships, acceptances and Project NANDA are as the author
+approved them. Auric AI Labs and the SCJ Entertainments bot are under NDA: no repositories, model
+names, datasets or further metrics. The SCJ figure (47% more users completing the full
+application, against the previous baseline) is not a sales claim.
+
+Brozer is listed as in progress, with no technical claims and no link.
+
+**TODO.** Refine Project NANDA role and responsibilities when confirmed.
 
 ## Excluded (class D)
 

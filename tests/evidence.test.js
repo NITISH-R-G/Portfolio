@@ -83,3 +83,26 @@ describe('the curated content', () => {
     for (const id of overrides.order.projects) assert.ok(curated.has(id), id)
   })
 })
+
+describe('the stack', () => {
+  const sources = [
+    { id: 'github', profile: { skills: [{ name: 'Kotlin' }], projects: [{ name: 'App', technologies: ['mcp', 'Rust'] }] } },
+  ]
+  const names = (config) =>
+    buildPortfolio({ config, sources, manual: { skills: [{ name: 'MCP' }] } }).profile.skills.map((s) => s.name)
+
+  test('is the hand-written list when derivation is off, spelled as written', () => {
+    assert.deepEqual(names({ skills: { derive: false } }), ['MCP'])
+  })
+
+  test('still grows from imported evidence by default', () => {
+    assert.deepEqual(names({}).sort(), ['Kotlin', 'MCP', 'Rust'])
+  })
+
+  test('on this site is the approved list', () => {
+    const approved =
+      'Python, TypeScript, JavaScript, SQL, Java, React, Node.js, Tailwind CSS, Flutter, Android, LLM agents, Multi-agent systems, MCP, RAG, Embeddings, Evaluation sets, Claude API, Gemini, pytest, Vitest, GitHub Actions, Git, pandas, matplotlib, PyTorch, TensorFlow'
+    assert.deepEqual(manual.skills.map((s) => s.name).sort(), approved.split(', ').sort())
+    assert.match(read('portfolio.config.js'), /skills: \{\s*derive: false,/)
+  })
+})

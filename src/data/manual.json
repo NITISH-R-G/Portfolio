@@ -1,6 +1,6 @@
 {
   "identity": {
-    "summary": "I build tasks with hidden state, verifiers that check what actually happened, and evals I try to break before I trust them. Start with EV Grid Oracle, an OpenEnv environment for dispatching electric vehicles; the reference resolution environment, which runs in your browser; and a pre-registered study of how small local models edit SVG. Studying B.S. Data Science at IIT Madras and Computer Science Engineering at SIET. #73 globally in HackerRank Orchestrate, June 2026."
+    "summary": "I build AI agents and the systems that test them: tasks with hidden state, verifiers that check what actually happened, and evaluations I try to break before I trust them. My work centres on agentic AI, multi-agent systems, MCP and Claude Code driven engineering.\n\nStart with the evidence. [EV Grid Oracle](https://github.com/NITISH-R-G/ev-grid-oracle) is an OpenEnv environment with a component reward and reward hacking checks. [svg-ambiguity-bench](https://github.com/NITISH-R-G/svg-ambiguity-bench) is a pre-registered study with a format-matched control. The [reference resolution environment](https://nitish-r-g.github.io/Portfolio/environments/reference-resolution/) is new and runs in your browser.\n\nI led team CODESTREAK to the Top 800 of 31,000+ teams in the Meta PyTorch OpenEnv Hackathon and placed #73 globally in HackerRank Orchestrate, June 2026. I am a Computer Vision Research Intern at Auric AI Labs (September 2026 to January 2027), and study B.S. Data Science and Applications at IIT Madras and B.E. Computer Science and Engineering at SIET. Working with Project NANDA (MIT Media Lab).\n\nBeyond code: I organised PSGPS NEXUS, my school's flagship ticketed event, solo at 16, handling sponsorships, ticketing, technology, design and logistics for 1,000+ participants. I head the coding club at SIET, brought the whole SIET AI Lab into HackerRank Orchestrate, and founded Global Data Intelligence Network."
   },
   "skills": [
     {
@@ -16,11 +16,7 @@
       "category": "Languages"
     },
     {
-      "name": "C",
-      "category": "Languages"
-    },
-    {
-      "name": "C++",
+      "name": "SQL",
       "category": "Languages"
     },
     {
@@ -28,91 +24,59 @@
       "category": "Languages"
     },
     {
-      "name": "SQL",
-      "category": "Languages"
+      "name": "LLM agents",
+      "category": "AI & ML"
     },
     {
-      "name": "Dart",
-      "category": "Languages"
+      "name": "Multi-agent systems",
+      "category": "AI & ML"
     },
     {
-      "name": "C#",
-      "category": "Languages"
+      "name": "MCP",
+      "category": "AI & ML"
+    },
+    {
+      "name": "RAG",
+      "category": "AI & ML"
+    },
+    {
+      "name": "Embeddings",
+      "category": "AI & ML"
+    },
+    {
+      "name": "Evaluation sets",
+      "category": "AI & ML"
+    },
+    {
+      "name": "Claude API",
+      "category": "AI & ML"
+    },
+    {
+      "name": "Gemini",
+      "category": "AI & ML"
+    },
+    {
+      "name": "PyTorch",
+      "category": "AI & ML"
     },
     {
       "name": "TensorFlow",
       "category": "AI & ML"
     },
     {
-      "name": "Keras",
+      "name": "pandas",
       "category": "AI & ML"
     },
     {
-      "name": "scikit-learn",
+      "name": "matplotlib",
       "category": "AI & ML"
-    },
-    {
-      "name": "LangChain",
-      "category": "AI & ML"
-    },
-    {
-      "name": "OpenAI API",
-      "category": "AI & ML"
-    },
-    {
-      "name": "RAG pipelines",
-      "category": "AI & ML"
-    },
-    {
-      "name": "CNNs",
-      "category": "AI & ML"
-    },
-    {
-      "name": "NLP",
-      "category": "AI & ML"
-    },
-    {
-      "name": "Agentic Systems",
-      "category": "AI & ML"
-    },
-    {
-      "name": "FastAPI",
-      "category": "Backend"
-    },
-    {
-      "name": "Flask",
-      "category": "Backend"
-    },
-    {
-      "name": "REST APIs",
-      "category": "Backend"
-    },
-    {
-      "name": "Node.js",
-      "category": "Backend"
-    },
-    {
-      "name": "PostgreSQL",
-      "category": "Backend"
-    },
-    {
-      "name": "MySQL",
-      "category": "Backend"
-    },
-    {
-      "name": "SQLite",
-      "category": "Backend"
     },
     {
       "name": "React",
       "category": "Frontend"
     },
     {
-      "name": "Vite",
-      "category": "Frontend"
-    },
-    {
-      "name": "GSAP",
+      "name": "Tailwind CSS",
       "category": "Frontend"
     },
     {
@@ -120,23 +84,27 @@
       "category": "Frontend"
     },
     {
-      "name": "AWS",
+      "name": "Android",
+      "category": "Frontend"
+    },
+    {
+      "name": "Node.js",
+      "category": "Backend"
+    },
+    {
+      "name": "pytest",
       "category": "Infrastructure"
     },
     {
-      "name": "Oracle Cloud",
-      "category": "Infrastructure"
-    },
-    {
-      "name": "Google Cloud",
-      "category": "Infrastructure"
-    },
-    {
-      "name": "Docker",
+      "name": "Vitest",
       "category": "Infrastructure"
     },
     {
       "name": "GitHub Actions",
+      "category": "Infrastructure"
+    },
+    {
+      "name": "Git",
       "category": "Infrastructure"
     }
   ],
@@ -158,7 +126,7 @@
     {
       "id": "github-ev-grid-oracle",
       "name": "EV Grid Oracle",
-      "description": "An OpenEnv environment where an agent dispatches electric vehicles across a simulated Bangalore charging network: route, defer or shift load over seeded episodes of 48 five-minute steps. The reward is broken into named components, with heuristic checks for reward hacking. A GRPO notebook for a smaller road routing variant and a LoRA adapter are public. My committed evaluations show the model policy matching the baseline, so I claim no improvement.",
+      "description": "RL environment design. An OpenEnv environment where an agent dispatches electric vehicles across a simulated Bangalore charging network: route, defer or shift load over seeded episodes of 48 five-minute steps. The reward is split into named components, with heuristic reward hacking checks and determinism tests. A GRPO notebook for a smaller road routing variant and a LoRA adapter are public. Auditing my own reward code, I found a variable reuse bug in the routed battery checks; the fix and its tests are an open draft pull request. I claim no trained-policy improvement over the baseline.",
       "repository": "https://github.com/NITISH-R-G/ev-grid-oracle",
       "liveUrl": "https://huggingface.co/spaces/NITISHRG15102007/ev-grid-oracle",
       "featured": true,
@@ -188,55 +156,19 @@
           "url": "https://github.com/NITISH-R-G/ev-grid-oracle/blob/c110413fa6aa8e0c8902558dfdad41fe78408df4/training/train_grpo.ipynb"
         },
         {
+          "label": "Reward bug fix (draft PR)",
+          "url": "https://github.com/NITISH-R-G/ev-grid-oracle/pull/250"
+        },
+        {
           "label": "Source",
           "url": "https://github.com/NITISH-R-G/ev-grid-oracle"
         }
       ]
     },
     {
-      "id": "reference-resolution",
-      "name": "Reference Resolution Environment",
-      "description": "An agent gets an instruction that refers to a shape by how it looks, and a document that hides every size and position. It buys that information one comparison at a time, edits exactly one element and submits; a deterministic verifier checks the final document. A scripted solver shows the tasks are solvable and two guessing shortcuts mostly fail. No language model has been evaluated on it yet.",
-      "liveUrl": "https://nitish-r-g.github.io/Portfolio/environments/reference-resolution/",
-      "featured": true,
-      "repository": "https://github.com/NITISH-R-G/Portfolio/tree/0675844561528a9411338b526d1aa8de18a11de8/src/environments/reference-resolution",
-      "technologies": [
-        "JavaScript"
-      ],
-      "status": "completed",
-      "date": "2026-12",
-      "updatedAt": "2026-12",
-      "links": [
-        {
-          "label": "Run it in your browser",
-          "url": "https://nitish-r-g.github.io/Portfolio/environments/reference-resolution/"
-        },
-        {
-          "label": "Task and limitations",
-          "url": "https://github.com/NITISH-R-G/Portfolio/blob/0675844561528a9411338b526d1aa8de18a11de8/src/environments/reference-resolution/README.md"
-        },
-        {
-          "label": "Verifier",
-          "url": "https://github.com/NITISH-R-G/Portfolio/blob/0675844561528a9411338b526d1aa8de18a11de8/src/environments/reference-resolution/verifier.js"
-        },
-        {
-          "label": "Tests",
-          "url": "https://github.com/NITISH-R-G/Portfolio/blob/0675844561528a9411338b526d1aa8de18a11de8/tests/env-reference-resolution.test.js"
-        },
-        {
-          "label": "Baseline results",
-          "url": "https://github.com/NITISH-R-G/Portfolio/blob/0675844561528a9411338b526d1aa8de18a11de8/src/environments/reference-resolution/baselines.json"
-        },
-        {
-          "label": "Source",
-          "url": "https://github.com/NITISH-R-G/Portfolio/tree/0675844561528a9411338b526d1aa8de18a11de8/src/environments/reference-resolution"
-        }
-      ]
-    },
-    {
       "id": "github-svg-ambiguity-bench",
       "name": "svg-ambiguity-bench",
-      "description": "A pre-registered study of whether extra rendered context helps small models edit the right SVG element, with a format-matched control that separates information from formatting. On the admissible small models, the context did not beat its shuffled control beyond the detectable effect. Qwen2.5-Coder 3B picked the right target in 4.4% of trials from a description and 92.8% when the id was named (180 trials each). A result about small local models, not frontier ones.",
+      "description": "Benchmark and evaluation design. A pre-registered study of whether extra rendered context helps small models edit the right SVG element, with a format-matched control that separates information from formatting and a classifier for how each edit fails. On the admissible small models, the context did not beat its shuffled control beyond the detectable effect. Qwen2.5-Coder 3B picked the right target in 4.4% of trials from a description and 92.8% when the id was named (180 trials each). A result about small local models, not frontier ones. Limitations are written down and the release is archived with a DOI.",
       "repository": "https://github.com/NITISH-R-G/svg-ambiguity-bench",
       "featured": true,
       "links": [
@@ -269,7 +201,7 @@
     {
       "id": "github-screensaathi",
       "name": "ScreenSaathi",
-      "description": "An Android copilot I built and shipped solo: you ask in your own language and it highlights what to tap. It reads the accessibility tree and leaves the tapping to you, with a safety guard against risky plans. Most Deployable award, Strong Institutions track, Tech for Good 2026, GDG Coimbatore. It started at the Sarvam AI Epoch Buildathon.",
+      "description": "Tool-using agent with a safety boundary. An Android copilot I built and shipped solo: you ask in your own language and it highlights what to tap. It reads the accessibility tree, plans against a typed schema, passes the plan through a tested safety guard and leaves the tapping to you. Most Deployable award, Strong Institutions track, Tech for Good 2026, GDG Coimbatore. It started at the Sarvam AI Epoch Buildathon.",
       "repository": "https://github.com/NITISH-R-G/ScreenSaathi",
       "liveUrl": "https://youtu.be/WbIwvIz-xqk",
       "featured": true,
@@ -303,7 +235,7 @@
     {
       "id": "multi-modal-evidence-review",
       "name": "Multi-Modal Evidence Review",
-      "description": "Damage claim review that reads photos and a conversation with Gemini 2.5 Flash in two passes, returns typed Pydantic output and then applies deterministic contract checks. Valid schema is not the same as a correct answer: the only measured run is single pass on 20 labelled rows (claim status 85%, issue type 45%). Built on the HackerRank Orchestrate June 2026 starter repository.",
+      "description": "Structured verification of model output. Damage claim review that reads photos and a conversation with Gemini 2.5 Flash in two passes, returns typed Pydantic output and then applies deterministic contract checks. A valid schema is not a correct answer: the only measured run is single pass on 20 labelled rows (claim status 85%, issue type 45%). Built on the HackerRank Orchestrate June 2026 starter repository.",
       "repository": "https://github.com/NITISH-R-G/Multi-Modal-Evidence-Review",
       "technologies": [
         "Python"
@@ -337,7 +269,7 @@
     {
       "id": "support-resolution-engine",
       "name": "support-resolution-engine",
-      "description": "A customer support triage agent measured on 200 golden examples with bootstrap confidence intervals. It reached 43.0% intent accuracy and auto-handled 38.7% of the messages that should have been escalated, which costs more than always escalating under the stated cost model. Most labels are model pre-annotations accepted by one reviewer; 40 were labelled blind.",
+      "description": "Failure analysis under a cost model. A customer support triage agent measured on 200 golden examples with bootstrap confidence intervals. It reached 43.0% intent accuracy and auto-handled 38.7% of the messages that should have been escalated, which costs more than always escalating. The evaluation found that and the write-up says so. Most labels are model pre-annotations accepted by one reviewer; 40 were labelled blind.",
       "repository": "https://github.com/NITISH-R-G/support-resolution-engine",
       "technologies": [
         "Python"
@@ -363,9 +295,64 @@
     {
       "id": "github-portfolio",
       "name": "Portfolio Engine",
-      "description": "The engine behind this site: source connectors, a typed profile with provenance and owner overrides, an admin with draft preview, and Markdown routes for agents. The interface is adapted from an MIT licensed open source portfolio, credited in the repository and footer. Supporting infrastructure work rather than an agent environment.",
+      "description": "Reproducible engineering infrastructure. The engine behind this site: source connectors, a typed profile with provenance and owner overrides, an admin with draft preview, Markdown routes for agents, and tests that run in CI. The interface is adapted from an MIT licensed open source portfolio, credited in the repository and footer.",
       "repository": "https://github.com/NITISH-R-G/Portfolio",
       "liveUrl": "https://nitish-r-g.github.io/Portfolio/"
+    },
+    {
+      "id": "reference-resolution",
+      "name": "Reference Resolution Environment",
+      "description": "A new independent environment, built December 2026. An agent gets an instruction that refers to a shape by how it looks and a document that hides every size and position, buys that information one comparison at a time within a budget, edits exactly one element and submits. A deterministic verifier checks the final document. Scripted baselines over 1,000 seeds per level: the reference solver succeeds on 100%, random guessing on 5 to 12%, a visible-attribute shortcut on 12 to 31%. Includes keyed task generation for held-out runs, an agent harness and a thin OpenEnv adapter with conformance tests. No language model has been evaluated on it.",
+      "liveUrl": "https://nitish-r-g.github.io/Portfolio/environments/reference-resolution/",
+      "featured": true,
+      "repository": "https://github.com/NITISH-R-G/Portfolio/tree/a14fd455c8a1f5d3b752f89c136c0801287a0f4f/src/environments/reference-resolution",
+      "technologies": [
+        "JavaScript",
+        "Python"
+      ],
+      "status": "completed",
+      "date": "2026-12",
+      "updatedAt": "2026-12",
+      "links": [
+        {
+          "label": "Run it in your browser",
+          "url": "https://nitish-r-g.github.io/Portfolio/environments/reference-resolution/"
+        },
+        {
+          "label": "Task and limitations",
+          "url": "https://github.com/NITISH-R-G/Portfolio/blob/a14fd455c8a1f5d3b752f89c136c0801287a0f4f/src/environments/reference-resolution/README.md"
+        },
+        {
+          "label": "Verifier",
+          "url": "https://github.com/NITISH-R-G/Portfolio/blob/a14fd455c8a1f5d3b752f89c136c0801287a0f4f/src/environments/reference-resolution/verifier.js"
+        },
+        {
+          "label": "Tests",
+          "url": "https://github.com/NITISH-R-G/Portfolio/blob/a14fd455c8a1f5d3b752f89c136c0801287a0f4f/tests/env-reference-resolution.test.js"
+        },
+        {
+          "label": "Baseline results",
+          "url": "https://github.com/NITISH-R-G/Portfolio/blob/a14fd455c8a1f5d3b752f89c136c0801287a0f4f/src/environments/reference-resolution/baselines.json"
+        },
+        {
+          "label": "Agent harness",
+          "url": "https://github.com/NITISH-R-G/Portfolio/blob/a14fd455c8a1f5d3b752f89c136c0801287a0f4f/src/environments/harness/README.md"
+        },
+        {
+          "label": "OpenEnv adapter",
+          "url": "https://github.com/NITISH-R-G/Portfolio/blob/a14fd455c8a1f5d3b752f89c136c0801287a0f4f/adapters/openenv/README.md"
+        },
+        {
+          "label": "Source",
+          "url": "https://github.com/NITISH-R-G/Portfolio/tree/a14fd455c8a1f5d3b752f89c136c0801287a0f4f/src/environments/reference-resolution"
+        }
+      ]
+    },
+    {
+      "id": "brozer",
+      "name": "Brozer",
+      "description": "A browser agent. In progress.",
+      "status": "wip"
     },
     {
       "id": "clicky",
@@ -382,27 +369,47 @@
   ],
   "experience": [
     {
+      "id": "exp-auric",
+      "company": "Auric AI Labs",
+      "role": "Computer Vision Research Intern",
+      "period": "Sep 2026 – Jan 2027",
+      "description": "Working under computer vision researchers from IIT Bombay. Work is under NDA.",
+      "highlights": [
+        "Train and evaluate computer vision models on GPUs, with a focus on edge deployment.",
+        "Put Python inference behind APIs.",
+        "Write requirements documentation covering problem, requirements and scope, without a dedicated product manager."
+      ],
+      "technologies": [
+        "Python"
+      ]
+    },
+    {
+      "id": "exp-codestreak",
       "company": "CODESTREAK",
       "role": "Co-founder and Lead Organiser",
       "location": "Remote",
       "period": "Nov 2025 – Present",
-      "description": "Community around AI, data and engineering.",
+      "description": "An invite-driven builder community with structured screening. Member backgrounds include Stanford, MIT, Harvard, University of Toronto, YC-backed founders, and professionals at Google, Microsoft, Apple, Adobe, Samsung, KPMG, JP Morgan and Tower Research Capital."
+    },
+    {
+      "id": "exp-infosys",
+      "company": "Infosys Springboard",
+      "role": "AI Engineer Intern",
+      "location": "Remote",
+      "period": "Dec 2025 – Feb 2026",
+      "description": "In a team of three, built an LLM-driven car lease contract review and negotiation assistant in Flutter.",
       "technologies": [
-        "Community Building",
-        "Technical Leadership",
-        "Curriculum Design"
+        "Flutter",
+        "Dart"
       ]
     },
     {
-      "company": "Infosys Springboard",
-      "role": "Flutter Intern",
+      "id": "exp-scj",
+      "company": "SCJ Entertainments",
+      "role": "AI Engineer Intern",
       "location": "Remote",
-      "period": "Dec 2025 – Feb 2026",
-      "description": "Flutter application development during the Infosys Springboard internship.",
-      "technologies": [
-        "Dart",
-        "flutter"
-      ]
+      "period": "Aug 2025 – Nov 2025",
+      "description": "Replaced a long application form on the live website with a conversational agent: 47% more users completing the full application, measured against the previous baseline. The bot cannot be shared due to NDA."
     },
     {
       "company": "EVOASTRA Ventures Pvt Ltd",
@@ -415,30 +422,8 @@
         "pandas",
         "scikit-learn",
         "EDA"
-      ]
-    },
-    {
-      "company": "SCJ Entertainments",
-      "role": "Junior Developer, AI/ML",
-      "location": "Remote",
-      "period": "Aug 2025 – Nov 2025",
-      "description": "AI and ML development work. Project details are under NDA.",
-      "technologies": [
-        "Python"
-      ]
-    },
-    {
-      "company": "Suvidha Foundation",
-      "role": "Machine Learning Intern",
-      "location": "Remote",
-      "period": "Aug 2025 – Oct 2025",
-      "description": "Machine learning work: preprocessing, feature selection, model training and evaluation.",
-      "technologies": [
-        "Python",
-        "scikit-learn",
-        "ML Pipelines",
-        "Hyperparameter Tuning"
-      ]
+      ],
+      "id": "exp-evoastra"
     },
     {
       "company": "Encolink",
@@ -451,7 +436,22 @@
         "CSS",
         "Responsive Design",
         "Accessibility"
-      ]
+      ],
+      "id": "exp-encolink"
+    },
+    {
+      "company": "Suvidha Foundation",
+      "role": "Machine Learning Intern",
+      "location": "Remote",
+      "period": "Aug 2025 – Oct 2025",
+      "description": "Machine learning work: preprocessing, feature selection, model training and evaluation.",
+      "technologies": [
+        "Python",
+        "scikit-learn",
+        "ML Pipelines",
+        "Hyperparameter Tuning"
+      ],
+      "id": "exp-suvidha"
     }
   ],
   "education": [
@@ -459,13 +459,13 @@
       "institution": "Indian Institute of Technology Madras",
       "location": "Chennai, India",
       "degree": "B.S. Data Science and Applications",
-      "period": "Jul 2025 – Present",
+      "period": "Jul 2025 – 2029",
       "description": "Coursework: Mathematics for Data Science, Statistics, Python, Computational Thinking, DBMS, Machine Learning. Core CS: Data Structures, Algorithms, OOP, Systems Design."
     },
     {
       "institution": "Sri Shakthi Institute of Engineering and Technology",
       "location": "Coimbatore, India",
-      "degree": "B.E. Computer Science Engineering",
+      "degree": "B.E. Computer Science and Engineering",
       "period": "Sep 2025 – May 2029",
       "description": "Coursework: Algorithms and Complexity, Operating Systems, Computer Networks, Software Engineering, Database Systems, OOP with Java."
     }
@@ -507,11 +507,40 @@
   ],
   "achievements": [
     {
+      "id": "award-openenv",
+      "title": "Team leader, CODESTREAK: Top 800 of 31,000+ teams",
+      "organization": "Meta PyTorch OpenEnv Hackathon"
+    },
+    {
       "id": "award-1",
       "title": "HackerRank Orchestrate June 2026: #73 globally",
       "organization": "HackerRank",
       "date": "Jun 2026",
       "description": "Top 5%, Silver."
+    },
+    {
+      "id": "award-orchestrate-aug",
+      "title": "HackerRank Orchestrate August 2026: #162 globally",
+      "organization": "HackerRank",
+      "date": "Aug 2026",
+      "description": "Top 9%, Bronze."
+    },
+    {
+      "id": "award-sql",
+      "title": "No. 1 globally on the SQL practice leaderboard",
+      "organization": "HackerRank"
+    },
+    {
+      "id": "award-speaker",
+      "title": "1 of 5 speakers selected from 3,300+ applicants",
+      "organization": "Claude Code Builders Conference by Anthropic",
+      "description": "Bangalore, 2026."
+    },
+    {
+      "id": "award-3",
+      "title": "Most Deployable, Tech for Good 2026",
+      "organization": "GDG Coimbatore",
+      "description": "Strong Institutions track, for ScreenSaathi. 2026."
     },
     {
       "id": "award-2",
@@ -521,10 +550,26 @@
       "description": "Top 29%."
     },
     {
-      "id": "award-3",
-      "title": "Most Deployable, Tech for Good 2026",
-      "organization": "GDG Coimbatore",
-      "description": "Strong Institutions track, for ScreenSaathi."
+      "id": "award-hacknation",
+      "title": "Accepted: Hack-Nation Global AI Hackathon",
+      "organization": "Hack-Nation"
+    },
+    {
+      "id": "award-colosseum",
+      "title": "Accepted: Colosseum Frontier Hackathon",
+      "organization": "Colosseum"
+    },
+    {
+      "id": "award-gpe",
+      "title": "Google Product Experts member",
+      "organization": "Google",
+      "description": "2025."
+    },
+    {
+      "id": "award-ambassador",
+      "title": "Student Ambassador",
+      "organization": "Google, Perplexity and Internshala",
+      "description": "2025."
     }
   ]
 }

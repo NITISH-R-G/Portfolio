@@ -46,12 +46,35 @@
   "order": {
     "projects": [
       "github-ev-grid-oracle",
-      "reference-resolution",
       "github-svg-ambiguity-bench",
       "github-screensaathi",
       "multi-modal-evidence-review",
       "support-resolution-engine",
-      "github-portfolio"
+      "github-portfolio",
+      "reference-resolution",
+      "brozer"
+    ],
+    "experience": [
+      "exp-auric",
+      "exp-codestreak",
+      "exp-infosys",
+      "exp-scj",
+      "exp-evoastra",
+      "exp-encolink",
+      "exp-suvidha"
+    ],
+    "achievements": [
+      "award-openenv",
+      "award-1",
+      "award-orchestrate-aug",
+      "award-sql",
+      "award-speaker",
+      "award-3",
+      "award-2",
+      "award-hacknation",
+      "award-colosseum",
+      "award-gpe",
+      "award-ambassador"
     ]
   }
 }

@@ -6,7 +6,7 @@
  */
 
 const REPO = 'https://github.com/NITISH-R-G/Portfolio'
-const COMMIT = '0675844561528a9411338b526d1aa8de18a11de8'
+const COMMIT = 'a14fd455c8a1f5d3b752f89c136c0801287a0f4f'
 const DIR = `${REPO}/blob/${COMMIT}/src/environments/reference-resolution`
 
 export const REFERENCE_RESOLUTION_SUMMARY =
