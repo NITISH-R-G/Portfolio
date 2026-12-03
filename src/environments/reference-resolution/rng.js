@@ -12,7 +12,11 @@
  */
 
 const primes = []
-for (let n = 2; primes.length < 64; n += 1) if (primes.every((p) => n % p)) primes.push(n)
+let candidate = 2
+while (primes.length < 64) {
+  if (primes.every((p) => candidate % p)) primes.push(candidate)
+  candidate += 1
+}
 const fraction = (x) => ((x - Math.floor(x)) * 2 ** 32) >>> 0
 const H = primes.slice(0, 8).map((p) => fraction(Math.sqrt(p)))
 const K = primes.map((p) => fraction(Math.cbrt(p)))
@@ -40,9 +44,9 @@ export function sha256(text) {
     let [a, b, c, d, e, f, g, h] = state
     for (let i = 0; i < 64; i += 1) {
       const S1 = rotate(e, 6) ^ rotate(e, 11) ^ rotate(e, 25)
-      const t1 = (h + S1 + ((e & f) ^ (~e & g)) + K[i] + w[i]) | 0
+      const t1 = (h + S1 + ((e & f) ^ (~e & g)) + K[i] + w[i]) >>> 0
       const S0 = rotate(a, 2) ^ rotate(a, 13) ^ rotate(a, 22)
-      const t2 = (S0 + ((a & b) ^ (a & c) ^ (b & c))) | 0
+      const t2 = (S0 + ((a & b) ^ (a & c) ^ (b & c))) >>> 0
       h = g
       g = f
       f = e

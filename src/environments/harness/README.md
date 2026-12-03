@@ -7,7 +7,7 @@ node scripts/agent-eval.mjs --agent reference --episodes 100
 ```
 
 ```bash
-node scripts/agent-eval.mjs --agent command --command "python scripts/agents/local_transformers.py --model unsloth/Qwen2.5-3B-Instruct --load-in-4bit" --episodes 30
+node scripts/agent-eval.mjs --agent local --model unsloth/Qwen2.5-3B-Instruct --load-in-4bit --episodes 30
 ```
 
 **No language model results exist yet.** The numbers this harness has produced so far come from
@@ -34,7 +34,7 @@ a malformed action, so it costs a step like any other rejected action.
 | `guess`, `attributes`   | `policy`      | Shortcut baselines.                                                           |
 | `reference`             | `policy`      | Scripted solver. Gives up without editing if a tightened budget runs out.     |
 | `double:malformed` etc. | `test-double` | Exercises the harness. Not a model; never report it as one.                   |
-| `command`               | `model`       | A child process speaking JSON lines, such as the local transformers script.   |
+| `local`                 | `model`       | The cached-weights transformers script, as a child process over JSON lines.   |
 | `openai`                | `model`       | An OpenAI-compatible endpoint. Anything but loopback needs `--allow-network`. |
 
 Policies and test doubles are deterministic. A model is not assumed to be, even at temperature 0:
@@ -45,10 +45,10 @@ its record carries the model name, revision or reported name, sampling settings 
 - `dev`: public seeds from 0. Use these for writing prompts and debugging.
 - `held-out`: seeds from 1000000, keyed by `ENV_EVAL_SECRET`. The secret is not written to disk;
   the summary stores a short hash of it so two runs can be shown to use the same tasks. The child
-  process of a `command` agent has the variable removed from its environment.
+  process of a `local` agent has the variable removed from its environment.
 
-This is separation of information, not a sandbox. A `command` agent is a local process with your
-user's file access. Run only model code you trust.
+This is separation of information, not a sandbox. A `local` agent is a process with your user's
+file access. Run only model weights you trust.
 
 ## Records
 

@@ -53,7 +53,45 @@ async function withTimeout(work, ms) {
   }
 }
 
+/** A JSON round trip rather than `structuredClone`: only plain data may cross the boundary. */
 const copy = (value) => (value === undefined ? null : JSON.parse(JSON.stringify(value)))
+
+/** One reply from the agent within the time allowed, or the reason there is none. */
+async function ask(agent, request, { stepTimeoutMs, remaining, secrets }) {
+  const limit = Math.min(stepTimeoutMs, remaining)
+  try {
+    return { reply: await withTimeout((signal) => agent.act({ ...request, signal }), limit) }
+  } catch (error) {
+    if (error instanceof Timeout) return { ended: limit < stepTimeoutMs ? 'episode-timeout' : 'step-timeout' }
+    return { ended: 'agent-error', error: redact(error?.message ?? error, secrets).slice(0, 500) }
+  }
+}
+
+/** Turns a reply into actions for the environment, plus what should be written down about it. */
+function interpret(reply, { task, mode, secrets, latencyMs }) {
+  const record = { latencyMs, usage: reply?.usage ? copy(reply.usage) : null }
+  let actions = [reply?.action ?? null]
+  if (typeof reply?.text === 'string') {
+    record.reply = redact(reply.text, secrets).slice(0, MAX_RAW)
+    const parsed = task.parseReply(reply.text, mode)
+    if (parsed.error) record.parseError = parsed.error
+    actions = parsed.actions ?? [null]
+  }
+  // A single-shot agent gets exactly one reply, so its episode always ends here.
+  if (mode === 'single-shot' && actions.at(-1)?.type !== 'submit') actions = [...actions, { type: 'submit' }]
+  return { actions, record }
+}
+
+function addUsage(tokens, usage) {
+  if (!usage) return tokens
+  return { input: (tokens?.input ?? 0) + (usage.input ?? 0), output: (tokens?.output ?? 0) + (usage.output ?? 0) }
+}
+
+function reasonFor(ended, steps) {
+  if (ended) return ended
+  const last = steps.at(-1)?.outcome
+  return last?.ok && last.type === 'submit' ? 'submitted' : 'step-limit'
+}
 
 export async function runEpisode({
   task,
@@ -99,58 +137,37 @@ export async function runEpisode({
     })
   }
 
-  while (!current.done && !ended) {
+  const hidden = [...secrets, secret]
+  while (!current.done) {
     const remaining = episodeTimeoutMs - (now() - began)
     if (remaining <= 0) {
       ended = 'episode-timeout'
       break
     }
-    const prompt = task.turnPrompt(startCopy, history, mode)
-    const limit = Math.min(stepTimeoutMs, remaining)
+    const request = {
+      system,
+      prompt: task.turnPrompt(startCopy, history, mode),
+      mode,
+      start: copy(startCopy),
+      history: copy(history),
+    }
     const asked = now()
-    let reply
-    try {
-      reply = await withTimeout(
-        (signal) => agent.act({ system, prompt, mode, start: copy(startCopy), history: copy(history), signal }),
-        limit
-      )
-    } catch (error) {
-      if (error instanceof Timeout) ended = limit < stepTimeoutMs ? 'episode-timeout' : 'step-timeout'
-      else {
-        ended = 'agent-error'
-        errorMessage = redact(error?.message ?? error, [...secrets, secret]).slice(0, 500)
-      }
+    const answer = await ask(agent, request, { stepTimeoutMs, remaining, secrets: hidden })
+    if (answer.ended) {
+      ended = answer.ended
+      errorMessage = answer.error ?? null
       break
     }
-    const latencyMs = now() - asked
-    if (reply?.usage) {
-      tokens = tokens ?? { input: 0, output: 0 }
-      tokens.input += reply.usage.input ?? 0
-      tokens.output += reply.usage.output ?? 0
-    }
-
-    const extra = { latencyMs, usage: reply?.usage ? copy(reply.usage) : null }
-    let actions
-    if (typeof reply?.text === 'string') {
-      extra.reply = redact(reply.text, [...secrets, secret]).slice(0, MAX_RAW)
-      const parsed = task.parseReply(reply.text, mode)
-      if (parsed.error) extra.parseError = parsed.error
-      actions = parsed.actions ?? [null]
-    } else {
-      actions = [reply?.action ?? null]
-    }
-    // A single-shot agent gets exactly one reply, so its episode always ends here.
-    if (mode === 'single-shot' && actions.at(-1)?.type !== 'submit') actions = [...actions, { type: 'submit' }]
-
+    tokens = addUsage(tokens, answer.reply?.usage)
+    const { actions, record } = interpret(answer.reply, { task, mode, secrets: hidden, latencyMs: now() - asked })
     for (const [i, action] of actions.entries()) {
       if (current.done) break
-      apply(action, i === 0 ? extra : { latencyMs: 0, usage: null, byHarness: true })
+      apply(action, i === 0 ? record : { latencyMs: 0, usage: null, byHarness: true })
     }
   }
 
   const verification = copy(current.verification)
-  const terminationReason =
-    ended ?? (steps.at(-1)?.outcome?.type === 'submit' && steps.at(-1).outcome.ok ? 'submitted' : 'step-limit')
+  const terminationReason = reasonFor(ended, steps)
   const episode = {
     schema: TRAJECTORY_SCHEMA,
     environment: task.id,

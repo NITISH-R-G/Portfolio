@@ -55,7 +55,7 @@ $env:ENV_EVAL_SECRET = [guid]::NewGuid().ToString("N")
 ```
 
 ```powershell
-node scripts/agent-eval.mjs --agent command --command "python scripts/agents/local_transformers.py --model unsloth/Qwen2.5-3B-Instruct" --split held-out --episodes 30 --mode single-shot --step-timeout 600000
+node scripts/agent-eval.mjs --agent local --model unsloth/Qwen2.5-3B-Instruct --split held-out --episodes 30 --mode single-shot --step-timeout 600000
 ```
 
 Keep the same `ENV_EVAL_SECRET` value for every condition and baseline in one study.

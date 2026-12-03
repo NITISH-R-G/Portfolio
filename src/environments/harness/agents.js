@@ -70,7 +70,9 @@ export function openAiCompatible({
   samplingSeed = 0,
   fetchImpl = fetch,
 }) {
-  const url = new URL(`${baseUrl.replace(/\/+$/, '')}/chat/completions`)
+  let base = baseUrl
+  while (base.endsWith('/')) base = base.slice(0, -1)
+  const url = new URL(`${base}/chat/completions`)
   if (!LOOPBACK.has(url.hostname) && !allowNetwork) {
     throw new Error(`refusing to call ${url.hostname}: pass allowNetwork to send prompts off this machine`)
   }

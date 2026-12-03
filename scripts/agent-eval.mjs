@@ -4,13 +4,13 @@
  *
  *   node scripts/agent-eval.mjs --agent reference --episodes 100
  *   node scripts/agent-eval.mjs --agent openai --base-url http://127.0.0.1:8000/v1 --model NAME
- *   node scripts/agent-eval.mjs --agent command --command "python scripts/agents/local_transformers.py --model NAME"
+ *   node scripts/agent-eval.mjs --agent local --model NAME [--load-in-4bit] [--python PATH]
  *
  * Splits: `dev` uses public seeds from 0. `held-out` uses seeds from 1000000 and requires
  * ENV_EVAL_SECRET, which keys task generation and is never written to disk; a short hash of it is
  * recorded so two runs can be shown to have used the same tasks.
  *
- * Writes trajectories.jsonl (one episode per line) and summary.json to --out.
+ * Writes trajectories.jsonl (one episode per line) and summary.json to evals/runs/<--name>.
  */
 import { spawn } from 'node:child_process'
 import fs from 'node:fs'
@@ -39,14 +39,15 @@ const { values: args } = parseArgs({
     'query-budget': { type: 'string' },
     'base-url': { type: 'string' },
     model: { type: 'string' },
-    command: { type: 'string' },
+    'load-in-4bit': { type: 'boolean', default: false },
+    revision: { type: 'string' },
     'api-key-env': { type: 'string' },
     'allow-network': { type: 'boolean', default: false },
     'max-tokens': { type: 'string', default: '128' },
     temperature: { type: 'string', default: '0' },
     'step-timeout': { type: 'string', default: '120000' },
     'episode-timeout': { type: 'string', default: '900000' },
-    out: { type: 'string' },
+    name: { type: 'string' },
   },
 })
 
@@ -56,15 +57,39 @@ const integer = (name, min = 0) => {
   return value
 }
 
+const AGENT_SCRIPTS = Object.freeze({
+  local: { runtime: 'python', script: 'scripts/agents/local_transformers.py' },
+  'stand-in': { runtime: process.execPath, script: 'tests/helpers/stand-in-agent.mjs' },
+})
+
+/** Flags handed to the model process, each checked before it gets there. */
+function modelFlags() {
+  const plain = (name) => {
+    const value = args[name]
+    if (value !== undefined && !/^[\w][\w./:-]*$/.test(value)) throw new Error(`--${name} has unexpected characters`)
+    return value === undefined ? [] : [`--${name}`, value]
+  }
+  return [
+    ...plain('model'),
+    ...plain('revision'),
+    '--max-new-tokens',
+    String(integer('max-tokens', 1)),
+    '--temperature',
+    String(Number(args.temperature)),
+    ...(args['load-in-4bit'] ? ['--load-in-4bit'] : []),
+  ]
+}
+
 /**
  * A model running in a child process. One JSON request per line on stdin, one JSON reply per line
- * on stdout. The child is sent the prompts and nothing else.
+ * on stdout. The child is sent the prompts and nothing else. Only the scripts listed above can be
+ * run.
  */
-function commandAgent(commandLine) {
-  const [program, ...rest] = commandLine.match(/"[^"]*"|\S+/g).map((part) => part.replace(/^"|"$/g, ''))
+function processAgent(kind) {
+  const { runtime, script } = AGENT_SCRIPTS[kind]
   const env = { ...process.env, HF_HUB_OFFLINE: '1', TRANSFORMERS_OFFLINE: '1' }
   delete env.ENV_EVAL_SECRET
-  const child = spawn(program, rest, { env, stdio: ['pipe', 'pipe', 'inherit'] })
+  const child = spawn(runtime, [script, ...modelFlags()], { env, stdio: ['pipe', 'pipe', 'inherit'] })
   const lines = createInterface({ input: child.stdout })[Symbol.asyncIterator]()
   const read = async () => {
     const { value, done } = await lines.next()
@@ -75,10 +100,10 @@ function commandAgent(commandLine) {
   ready.catch(() => {})
   let id = 0
   return {
-    kind: 'model',
-    name: 'command',
+    kind: kind === 'local' ? 'model' : 'test-double',
+    name: kind,
     deterministic: false,
-    meta: { command: commandLine },
+    meta: { script, flags: modelFlags() },
     async load() {
       const hello = await ready
       this.name = hello.model
@@ -102,7 +127,7 @@ function makeAgent() {
   const name = args.agent ?? ''
   if (Object.hasOwn(policies, name)) return fromPolicy(name, policies[name])
   if (name.startsWith('double:') && Object.hasOwn(testDoubles, name.slice(7))) return testDoubles[name.slice(7)]()
-  if (name === 'command' && args.command) return commandAgent(args.command)
+  if (name === 'stand-in' || (name === 'local' && args.model)) return processAgent(name)
   if (name === 'openai' && args['base-url'] && args.model) {
     return openAiCompatible({
       baseUrl: args['base-url'],
@@ -114,7 +139,7 @@ function makeAgent() {
     })
   }
   throw new Error(
-    `--agent must be one of ${Object.keys(policies).join(', ')}, double:{${Object.keys(testDoubles).join(',')}}, command (with --command), openai (with --base-url and --model)`
+    `--agent must be one of ${Object.keys(policies).join(', ')}, double:{${Object.keys(testDoubles).join(',')}}, local (with --model), openai (with --base-url and --model)`
   )
 }
 
@@ -134,7 +159,9 @@ const first = args.split === 'held-out' ? HELD_OUT_FROM : 0
 const agent = makeAgent()
 await agent.load?.()
 const runId = `${new Date().toISOString().replace(/[:.]/g, '-')}-${agent.name.replace(/[^\w.-]+/g, '_')}`
-const out = args.out ?? path.join('evals', 'runs', runId)
+const folder = path.basename(args.name ?? runId)
+if (!/^[\w][\w.-]*$/.test(folder)) throw new Error('--name may use letters, digits, dots and dashes')
+const out = path.join('evals', 'runs', folder)
 fs.mkdirSync(out, { recursive: true })
 const log = path.join(out, 'trajectories.jsonl')
 fs.writeFileSync(log, '')

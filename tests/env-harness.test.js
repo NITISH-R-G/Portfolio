@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import fs from 'node:fs'
-import os from 'node:os'
 import path from 'node:path'
 import { describe, test } from 'node:test'
 
@@ -245,58 +244,46 @@ describe('harness: command line', () => {
       stdio: 'pipe',
     })
 
+  const runFolder = (name) => path.join('evals', 'runs', name)
+  const readSummary = (name) => JSON.parse(fs.readFileSync(path.join(runFolder(name), 'summary.json'), 'utf8'))
+
   test('a held-out run needs a secret and records only a commitment to it', () => {
-    const out = fs.mkdtempSync(path.join(os.tmpdir(), 'agent-eval-'))
+    const name = `test-held-out-${process.pid}`
     try {
-      const args = ['--agent', 'reference', '--episodes', '2', '--levels', '1', '--split', 'held-out', '--out', out]
+      const args = ['--agent', 'reference', '--episodes', '2', '--levels', '1', '--split', 'held-out', '--name', name]
       assert.throws(() => cli(args), /ENV_EVAL_SECRET/)
       cli(args, { ENV_EVAL_SECRET: SECRET })
-      const summary = JSON.parse(fs.readFileSync(path.join(out, 'summary.json'), 'utf8'))
-      const lines = fs.readFileSync(path.join(out, 'trajectories.jsonl'), 'utf8').trim().split('\n')
+      const summary = readSummary(name)
+      const lines = fs
+        .readFileSync(path.join(runFolder(name), 'trajectories.jsonl'), 'utf8')
+        .trim()
+        .split('\n')
       assert.equal(summary.seeds, '1000000..1000001')
       assert.match(summary.secretCommitment, /^[0-9a-f]{16}$/)
       assert.equal(lines.length, 2)
       assert.equal(JSON.parse(lines[0]).success, true)
       assert.ok(!(lines.join('') + JSON.stringify(summary)).includes(SECRET))
     } finally {
-      fs.rmSync(out, { recursive: true, force: true })
+      fs.rmSync(runFolder(name), { recursive: true, force: true })
     }
   })
 
-  test('a model in a child process is driven over JSON lines and never sees the secret', () => {
-    const out = fs.mkdtempSync(path.join(os.tmpdir(), 'agent-eval-'))
+  test('a model process is driven over JSON lines and never sees the secret', () => {
+    const name = `test-process-${process.pid}`
     try {
-      const child = path.join(out, 'child.mjs')
-      fs.writeFileSync(
-        child,
-        `import { createInterface } from 'node:readline'
-console.log(JSON.stringify({ model: 'stand-in', sawSecret: 'ENV_EVAL_SECRET' in process.env }))
-createInterface({ input: process.stdin }).on('line', (l) =>
-  console.log(JSON.stringify({ id: JSON.parse(l).id, text: '{"type":"submit"}', usage: { input: 1, output: 1 } })))`
-      )
-      cli(
-        [
-          '--agent',
-          'command',
-          '--command',
-          `"${process.execPath}" "${child}"`,
-          '--episodes',
-          '2',
-          '--levels',
-          '1',
-          '--split',
-          'held-out',
-          '--out',
-          out,
-        ],
-        { ENV_EVAL_SECRET: SECRET }
-      )
-      const summary = JSON.parse(fs.readFileSync(path.join(out, 'summary.json'), 'utf8'))
-      assert.equal(summary.agent.name, 'stand-in')
+      const args = ['--agent', 'stand-in', '--episodes', '2', '--levels', '1', '--split', 'held-out', '--name', name]
+      cli(args, { ENV_EVAL_SECRET: SECRET })
+      const summary = readSummary(name)
+      assert.equal(summary.agent.kind, 'test-double')
       assert.equal(summary.agent.meta.sawSecret, false)
       assert.equal(summary.cells[0].failures['submitted-without-editing'], 2)
     } finally {
-      fs.rmSync(out, { recursive: true, force: true })
+      fs.rmSync(runFolder(name), { recursive: true, force: true })
     }
+  })
+
+  test('flags that could reach outside their purpose are refused', () => {
+    assert.throws(() => cli(['--agent', 'reference', '--name', 'a b']), /--name/)
+    assert.throws(() => cli(['--agent', 'local', '--model', 'x;calc']), /unexpected characters/)
   })
 })

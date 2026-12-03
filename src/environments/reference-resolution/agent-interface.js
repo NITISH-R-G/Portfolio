@@ -34,10 +34,8 @@ You cannot compare anything. Reply with exactly one JSON object and nothing else
 {"id":"<id>","fill":"#rrggbb"}
 naming the element the instruction refers to and its new colour.`
 
-/** The first balanced `{...}` in `text`, parsed. */
-export function firstJsonObject(text) {
-  const start = text.indexOf('{')
-  if (start < 0) return null
+/** Where the object opening at `start` closes, skipping braces inside strings; -1 if it never does. */
+function closingBrace(text, start) {
   let depth = 0
   let quoted = false
   for (let i = start; i < text.length; i += 1) {
@@ -45,25 +43,31 @@ export function firstJsonObject(text) {
     if (quoted) {
       if (c === '\\') i += 1
       else if (c === '"') quoted = false
-    } else if (c === '"') quoted = true
-    else if (c === '{') depth += 1
-    else if (c === '}') {
-      depth -= 1
-      if (depth === 0) {
-        try {
-          return JSON.parse(text.slice(start, i + 1))
-        } catch {
-          return null
-        }
-      }
+      continue
     }
+    if (c === '"') quoted = true
+    else if (c === '{') depth += 1
+    else if (c === '}') depth -= 1
+    if (depth === 0) return i
   }
-  return null
+  return -1
+}
+
+/** The first balanced `{...}` in `text`, parsed. */
+export function firstJsonObject(text) {
+  const start = text.indexOf('{')
+  const end = start < 0 ? -1 : closingBrace(text, start)
+  if (end < 0) return null
+  try {
+    return JSON.parse(text.slice(start, end + 1))
+  } catch {
+    return null
+  }
 }
 
 function line({ action, result }, i) {
   const last = result.observation.last
-  if (!last.ok) return `${i + 1}. ${JSON.stringify(action)} -> rejected: ${last.error}`
+  if (!last.ok) return [i + 1, '. ', JSON.stringify(action), ' -> rejected: ', last.error].join('')
   if (last.type === 'compare') return `${i + 1}. compare ${last.a} ${last.b} by ${last.by} -> greater: ${last.greater}`
   return `${i + 1}. set_fill ${last.id} ${last.fill} -> done`
 }
@@ -91,37 +95,50 @@ function parseReply(text, mode) {
   return { actions: [{ type: 'set_fill', id: object.id, fill: object.fill }, { type: 'submit' }] }
 }
 
+const comparisonKey = ({ outcome }) => [outcome.a, outcome.b].sort((x, y) => x.localeCompare(y)).join() + outcome.by
+
+function observed({ steps, invalidActions }) {
+  const asked = steps.filter((s) => s.outcome?.ok && s.outcome.type === 'compare')
+  const repeats = asked.length - new Set(asked.map(comparisonKey)).size
+  const edited = steps.some((s) => s.outcome?.ok && s.outcome.type === 'set_fill')
+  const tags = [
+    ...(invalidActions ? ['invalid-actions'] : []),
+    ...(repeats ? ['repeated-comparisons'] : []),
+    ...(steps.some((s) => s.outcome?.error === 'comparison-budget-exhausted') ? ['hit-comparison-budget'] : []),
+  ]
+  return { repeats, edited, tags }
+}
+
+function ranOut({ steps, invalidActions, comparisons, start }, { repeats }) {
+  if (invalidActions > steps.length / 2) return 'mostly-invalid-actions'
+  if (repeats > steps.length / 2) return 'repeated-unproductive-actions'
+  if (start.comparisonsLeft > 0 && comparisons >= start.comparisonsLeft) return 'comparison-budget-exhausted'
+  return 'never-submitted'
+}
+
+function rejected({ verification, comparisons }, { edited }) {
+  const failures = verification?.failures ?? []
+  if (!edited) return 'submitted-without-editing'
+  if (!failures.includes('target-not-edited')) {
+    return failures.includes('collateral-edit') ? 'unauthorized-modification' : 'wrong-fill'
+  }
+  return comparisons === 0 ? 'wrong-target-without-comparing' : 'wrong-target-after-comparing'
+}
+
 /**
  * A description of an unsuccessful episode, from what was recorded. `category` is the first rule
  * that matches; `tags` note behaviour seen along the way. Neither claims to know why a model
  * did something.
  */
 function categorize(episode) {
-  const { steps, terminationReason, verification, comparisons, start } = episode
-  const asked = steps.filter((s) => s.outcome?.ok && s.outcome.type === 'compare')
-  const distinct = new Set(asked.map((s) => [...[s.outcome.a, s.outcome.b].sort(), s.outcome.by].join()))
-  const edited = new Set(steps.filter((s) => s.outcome?.ok && s.outcome.type === 'set_fill').map((s) => s.outcome.id))
-  const tags = [
-    ...(episode.invalidActions ? ['invalid-actions'] : []),
-    ...(distinct.size < asked.length ? ['repeated-comparisons'] : []),
-    ...(steps.some((s) => s.outcome?.error === 'comparison-budget-exhausted') ? ['hit-comparison-budget'] : []),
-  ]
-  const as = (category) => ({ category, tags })
-
-  if (terminationReason === 'agent-error') return as('infrastructure-error')
-  if (terminationReason.endsWith('timeout')) return as('timeout')
-  if (terminationReason === 'step-limit') {
-    if (episode.invalidActions > steps.length / 2) return as('mostly-invalid-actions')
-    if (asked.length - distinct.size > steps.length / 2) return as('repeated-unproductive-actions')
-    if (start.comparisonsLeft > 0 && comparisons >= start.comparisonsLeft) return as('comparison-budget-exhausted')
-    return as('never-submitted')
-  }
-  const failures = verification?.failures ?? []
-  if (edited.size === 0) return as('submitted-without-editing')
-  if (!failures.includes('target-not-edited')) {
-    return as(failures.includes('collateral-edit') ? 'unauthorized-modification' : 'wrong-fill')
-  }
-  return as(comparisons === 0 ? 'wrong-target-without-comparing' : 'wrong-target-after-comparing')
+  const seen = observed(episode)
+  const { terminationReason } = episode
+  let category
+  if (terminationReason === 'agent-error') category = 'infrastructure-error'
+  else if (terminationReason.endsWith('timeout')) category = 'timeout'
+  else if (terminationReason === 'step-limit') category = ranOut(episode, seen)
+  else category = rejected(episode, seen)
+  return { category, tags: seen.tags }
 }
 
 export const referenceResolutionTask = Object.freeze({
