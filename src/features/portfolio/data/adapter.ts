@@ -431,6 +431,7 @@ export function toProjects(p: EngineProfile): Project[] {
           : { end: period(project.updatedAt) }),
       },
       link: project.liveUrl || project.repository || project.links?.[0]?.url || '',
+      links: (project.links ?? []).map(({ label, url }: { label: string; url: string }) => ({ label, url })),
       skills: project.technologies ?? [],
       description: project.description,
       logo: asset(project.image),
@@ -760,7 +761,7 @@ export function toTimeline(
   }
   for (const study of (p.education ?? []) as EngineRecord[]) {
     const where = study.institution ?? 'a new school'
-    note(yearOf(study.dates?.start), `Started at **${where}**${study.degree ? ` — ${study.degree}` : ''}.`)
+    note(yearOf(study.dates?.start), `Started at **${where}**${study.degree ? `, ${study.degree}` : ''}.`)
   }
   for (const award of (p.achievements ?? []) as EngineRecord[]) {
     note(yearOf(award.date), `Awarded **${award.title}**${award.organization ? ` by ${award.organization}` : ''}.`)

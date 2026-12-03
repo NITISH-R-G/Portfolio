@@ -34,6 +34,7 @@ import { ProjectItem } from '@/features/portfolio/components/projects/project-it
 import { framePolicy, toProjects } from '@/features/portfolio/data/adapter'
 
 import { recordKey } from '../../core/schema/merge.js'
+import { formatEvidenceLinks, parseEvidenceLinks } from '../evidence-links.js'
 import { Grid, Note, Panel, TextArea, TextField, Toggle } from '../fields.jsx'
 import { EditorLayout, Section } from '../preview/editor-layout.jsx'
 import { PortfolioPreview } from '../preview/portfolio-preview'
@@ -221,6 +222,11 @@ export default function ProjectsPanel({ builder }) {
                 onChange={(value) => patch({ repository: value })}
                 placeholder="https://github.com/you/project"
               />
+              <EvidenceLinks
+                key={selected.id}
+                value={selected.links}
+                onCommit={(links) => patch({ links })}
+              />
             </Section>
 
             <Section
@@ -356,4 +362,31 @@ function hostOf(url) {
   } catch {
     return url
   }
+}
+
+/**
+ * Held locally while typing and committed on blur: a half-typed URL would otherwise be
+ * normalised, or dropped, under the cursor.
+ */
+function EvidenceLinks({ value, onCommit }) {
+  const saved = formatEvidenceLinks(value)
+  const [text, setText] = useState(saved)
+
+  return (
+    <div
+      onBlur={() => {
+        const next = parseEvidenceLinks(text)
+        if (formatEvidenceLinks(next) !== saved) onCommit(next)
+      }}
+    >
+      <TextArea
+        label="Evidence links"
+        rows={4}
+        value={text}
+        onChange={setText}
+        placeholder="Tests | https://github.com/you/project/tree/main/tests"
+        help="One per line, as Label | URL. Shown inside the expanded card and in the Markdown pages."
+      />
+    </div>
+  )
 }

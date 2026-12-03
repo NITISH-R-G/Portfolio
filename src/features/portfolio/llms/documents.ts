@@ -130,6 +130,9 @@ function projectsBody(d: PortfolioDocumentData): string {
         `### ${link(project.title, project.link)}`,
         period(project.period),
         project.description,
+        project.links?.length
+          ? `Evidence: ${project.links.map((l) => link(l.label, l.url)).join(", ")}`
+          : "",
         project.skills.length ? `Technologies: ${project.skills.map(text).join(", ")}` : ""
       )
     )
@@ -150,7 +153,7 @@ function educationBody(d: PortfolioDocumentData): string {
 
 function certificationsBody(d: PortfolioDocumentData): string {
   return d.certifications
-    .map((c) => `- ${link(c.title, c.credentialURL)}${facts(text(c.issuer), c.issueDate) ? ` — ${facts(text(c.issuer), c.issueDate)}` : ""}`)
+    .map((c) => `- ${link(c.title, c.credentialURL)}${facts(text(c.issuer), c.issueDate) ? `, ${facts(text(c.issuer), c.issueDate)}` : ""}`)
     .join("\n")
 }
 
@@ -224,7 +227,7 @@ export function sectionDocuments(d: PortfolioDocumentData): PortfolioDocument[] 
         file: spec.file,
         title: spec.title,
         summary: spec.summary,
-        markdown: `${block(`# ${text(d.user.displayName)} — ${spec.title}`, body)}\n`,
+        markdown: `${block(`# ${text(d.user.displayName)}: ${spec.title}`, body)}\n`,
       },
     ]
   })

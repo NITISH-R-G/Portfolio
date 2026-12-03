@@ -63,7 +63,7 @@ export function ProjectItem({
                 <span>{start}</span>
                 {!isSinglePeriod && (
                   <>
-                    <span className="font-mono">—</span>
+                    <span className="font-mono">–</span>
                     {isOngoing ? (
                       <InfinityIcon
                         className="size-4.5 translate-y-[0.5px]"
@@ -120,6 +120,26 @@ export function ProjectItem({
             <p className="text-sm text-pretty text-muted-foreground">
               {project.description}
             </p>
+          )}
+
+          {project.links && project.links.length > 0 && (
+            <ul
+              className="flex flex-wrap gap-x-4 gap-y-1 text-sm"
+              aria-label={`Evidence for ${project.title}`}
+            >
+              {project.links.map((evidence) => (
+                <li key={evidence.url}>
+                  <a
+                    className="link-underline"
+                    href={evidence.url}
+                    target="_blank"
+                    rel="noopener"
+                  >
+                    {evidence.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
           )}
 
           {project.skills.length > 0 && (
