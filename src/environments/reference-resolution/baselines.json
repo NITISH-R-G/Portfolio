@@ -1,0 +1,115 @@
+{
+  "environment": "reference-resolution",
+  "episodesPerCell": 1000,
+  "seeds": "0..999",
+  "results": [
+    {
+      "level": 1,
+      "policy": "guess",
+      "successRate": 0.123,
+      "wilson95": [
+        0.1041,
+        0.1448
+      ],
+      "meanComparisons": 0,
+      "maxComparisons": 0,
+      "comparisonBudget": 16
+    },
+    {
+      "level": 1,
+      "policy": "attributes",
+      "successRate": 0.317,
+      "wilson95": [
+        0.2889,
+        0.3465
+      ],
+      "meanComparisons": 0,
+      "maxComparisons": 0,
+      "comparisonBudget": 16
+    },
+    {
+      "level": 1,
+      "policy": "reference",
+      "successRate": 1,
+      "wilson95": [
+        0.9962,
+        1
+      ],
+      "meanComparisons": 3.071,
+      "maxComparisons": 11,
+      "comparisonBudget": 16
+    },
+    {
+      "level": 2,
+      "policy": "guess",
+      "successRate": 0.104,
+      "wilson95": [
+        0.0866,
+        0.1245
+      ],
+      "meanComparisons": 0,
+      "maxComparisons": 0,
+      "comparisonBudget": 45
+    },
+    {
+      "level": 2,
+      "policy": "attributes",
+      "successRate": 0.157,
+      "wilson95": [
+        0.1358,
+        0.1809
+      ],
+      "meanComparisons": 0,
+      "maxComparisons": 0,
+      "comparisonBudget": 45
+    },
+    {
+      "level": 2,
+      "policy": "reference",
+      "successRate": 1,
+      "wilson95": [
+        0.9962,
+        1
+      ],
+      "meanComparisons": 13.293,
+      "maxComparisons": 26,
+      "comparisonBudget": 45
+    },
+    {
+      "level": 3,
+      "policy": "guess",
+      "successRate": 0.057,
+      "wilson95": [
+        0.0443,
+        0.0731
+      ],
+      "meanComparisons": 0,
+      "maxComparisons": 0,
+      "comparisonBudget": 90
+    },
+    {
+      "level": 3,
+      "policy": "attributes",
+      "successRate": 0.144,
+      "wilson95": [
+        0.1236,
+        0.1671
+      ],
+      "meanComparisons": 0,
+      "maxComparisons": 0,
+      "comparisonBudget": 90
+    },
+    {
+      "level": 3,
+      "policy": "reference",
+      "successRate": 1,
+      "wilson95": [
+        0.9962,
+        1
+      ],
+      "meanComparisons": 29.317,
+      "maxComparisons": 56,
+      "comparisonBudget": 90
+    }
+  ]
+}
