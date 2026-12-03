@@ -74,6 +74,13 @@ describe("metaDescription", () => {
 
   it("cuts an over-long first sentence between words", () => {
     expect(metaDescription("alpha beta gamma delta epsilon", 18)).toBe("alpha beta gamma…")
+    expect(metaDescription("alpha beta, : gamma delta", 16)).toBe("alpha beta…")
+  })
+
+  it("stays quick on long runs of markup characters", () => {
+    const started = Date.now()
+    for (const run of ["[", "`", " ,", "[a]("]) metaDescription(`${run.repeat(5000)}x`)
+    expect(Date.now() - started).toBeLessThan(2000)
   })
 })
 

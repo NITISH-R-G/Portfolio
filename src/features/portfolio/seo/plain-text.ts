@@ -31,7 +31,7 @@ export function toPlainText(markdown: string): string {
       .replace(DEFINITION, "")
       .replace(IMAGE, "$1")
       .replace(LINK, "$1")
-      .replace(/\[([^\]]+)\]\[[^\]]*\]/g, "$1")
+      .replace(/\[([^\[\]]+)\]\[[^\[\]]*\]/g, "$1")
       // A shortcut reference is only a link when a definition names it; "[sic]" stays.
       .replace(/\[([^\[\]]+)\]/g, (whole, label: string) =>
         labels.has(label.toLowerCase()) ? label : whole
@@ -40,7 +40,7 @@ export function toPlainText(markdown: string): string {
       .replace(BREAKING_TAG, " ")
       .replace(/<\/?[a-z][^<>]*>/gi, "")
       .replace(/^\s{0,3}(?:#{1,6}|>|[-*+]|\d+\.)\s+/gm, "")
-      .replace(/`+([^`]+)`+/g, "$1")
+      .replaceAll("`", "")
       .replace(/(\*\*|__)(?=\S)(.+?)(?<=\S)\1/g, "$2")
       // Single markers only at word boundaries, so `snake_case_names` survive.
       .replace(/(?<![\w*])\*(?=\S)([^*\n]+?)(?<=\S)\*(?![\w*])/g, "$1")
@@ -72,5 +72,8 @@ export function metaDescription(
 
   const cut = text.slice(0, limit - 1)
   const space = cut.lastIndexOf(" ")
-  return `${(space > 0 ? cut.slice(0, space) : cut).replace(/[\s,;:]+$/, "")}…`
+  let end = space > 0 ? space : cut.length
+  // A loop, not an anchored pattern, which backtracks badly on long runs.
+  while (end > 0 && " ,;:".includes(cut[end - 1])) end -= 1
+  return `${cut.slice(0, end)}…`
 }
