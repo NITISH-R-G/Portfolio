@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest"
 import { metadata as demoMetadata } from "@/app/(app)/environments/reference-resolution/page"
 import { personJsonLd } from "@/config/json-ld"
 import { SITE_INFO } from "@/config/site"
+import { SITE_CONFIG } from "@/features/portfolio/data/adapter"
 import { USER } from "@/features/portfolio/data/user"
 import {
   META_DESCRIPTION_LIMIT,
@@ -30,6 +31,14 @@ describe("toPlainText", () => {
     expect(toPlainText("## Title\n\n- **bold** and *soft* and _also_ `code` <br>")).toBe(
       "Title bold and soft and also code"
     )
+  })
+
+  it("keeps the contents of code spans literally", () => {
+    expect(toPlainText("I use `Array<T>`.")).toBe("I use Array<T>.")
+    expect(toPlainText("Run `__init__` and `[a](b)` with <b>care</b>.")).toBe(
+      "Run __init__ and [a](b) with care."
+    )
+    expect(toPlainText("[`code`](https://x.example) and ``two``")).toBe("code and two")
   })
 
   it("accepts every form of link title", () => {
@@ -61,6 +70,16 @@ describe("metaDescription", () => {
     )
   })
 
+  it("ends a sentence after a closing quote or bracket", () => {
+    expect(metaDescription('A short intro. "Quoted text." Final details continue.', 30)).toBe(
+      'A short intro. "Quoted text."'
+    )
+    expect(metaDescription("See it (here.) Final details continue.", 20)).toBe("See it (here.)")
+    expect(metaDescription('Say "e.g." Python today. More follows here.', 26)).toBe(
+      'Say "e.g." Python today.'
+    )
+  })
+
   it("does not end on an abbreviation", () => {
     expect(metaDescription("I study B.S. Data Science. More follows here.", 30)).toBe(
       "I study B.S. Data Science."
@@ -88,9 +107,10 @@ describe("metaDescription", () => {
 })
 
 describe("this site's metadata", () => {
+  // The page description may be overridden in configuration; the Person node is the biography.
   const descriptions = [
-    ["page, Open Graph, Twitter and manifest", SITE_INFO.description],
-    ["Person JSON-LD", (personJsonLd as unknown as { description: string }).description],
+    ["page, Open Graph, Twitter and manifest", SITE_INFO.description, SITE_CONFIG.site?.description || USER.bio],
+    ["Person JSON-LD", (personJsonLd as unknown as { description: string }).description, USER.bio],
   ]
 
   it("keeps the demo page description concise", () => {
@@ -98,11 +118,11 @@ describe("this site's metadata", () => {
     expect(demoMetadata.description!.length).toBeLessThanOrEqual(META_DESCRIPTION_LIMIT)
   })
 
-  it.each(descriptions)("%s description is clean and concise", (_, description) => {
+  it.each(descriptions)("%s description is clean and concise", (_, description, source) => {
     expect(description).not.toMatch(MARKDOWN_SYNTAX)
     expect(description.length).toBeGreaterThan(0)
     expect(description.length).toBeLessThanOrEqual(META_DESCRIPTION_LIMIT)
-    expect(toPlainText(USER.bio).startsWith(description.replace(/…$/, ""))).toBe(true)
+    expect(toPlainText(source).startsWith(description.replace(/…$/, ""))).toBe(true)
   })
 
   it("leaves the visible About section as written", () => {

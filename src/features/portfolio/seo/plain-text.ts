@@ -19,10 +19,23 @@ const DEFINITION = /^ {0,3}\[([^\]\n]+)\]:[ \t]*\S+(?:[ \t]+(?:["'(].*)?)?$/gm
 const BREAKING_TAG = /<\/?(?:br|p|div|li|ul|ol|h[1-6]|tr|td|th|table|blockquote|section|pre|hr)\b[^<>]*>/gi
 
 /** A full stop after one of these does not end a sentence: initials, "U.S.", "Dr.", "e.g.". */
-const SENTENCE_BREAK = /(?<=[.!?])(?<!\b(?:[A-Z]|Dr|Mr|Mrs|Ms|Prof|St|vs|e\.g|i\.e)\.)\s+(?=[A-Z0-9"(])/
+const ABBREVIATION = String.raw`\b(?:[A-Z]|Dr|Mr|Mrs|Ms|Prof|St|vs|e\.g|i\.e)\.`
+/** Quotes and brackets that may close after a sentence's punctuation. */
+const CLOSERS = String.raw`["'”’)\]]*`
+const SENTENCE_BREAK = new RegExp(
+  String.raw`(?<=[.!?]${CLOSERS})(?<!${ABBREVIATION}${CLOSERS})\s+(?=[A-Z0-9"'“‘(])`
+)
+
+/** A code span's contents are literal, so they sit out the Markdown and HTML replacements. */
+const CODE_SPAN = /`([^`]+)`/g
+const PLACEHOLDER = /(\d+)/g
 
 export function toPlainText(markdown: string): string {
-  const source = String(markdown ?? "")
+  const code: string[] = []
+  const source = String(markdown ?? "").replace(
+    CODE_SPAN,
+    (_, contents: string) => `\uE000${code.push(contents) - 1}\uE000`
+  )
   const labels = new Set(
     [...source.matchAll(DEFINITION)].map((match) => match[1].toLowerCase())
   )
@@ -40,11 +53,13 @@ export function toPlainText(markdown: string): string {
       .replace(BREAKING_TAG, " ")
       .replace(/<\/?[a-z][^<>]*>/gi, "")
       .replace(/^\s{0,3}(?:#{1,6}|>|[-*+]|\d+\.)\s+/gm, "")
+      // Unpaired backticks, and the outer pair of a doubled span.
       .replaceAll("`", "")
       .replace(/(\*\*|__)(?=\S)(.+?)(?<=\S)\1/g, "$2")
       // Single markers only at word boundaries, so `snake_case_names` survive.
       .replace(/(?<![\w*])\*(?=\S)([^*\n]+?)(?<=\S)\*(?![\w*])/g, "$1")
       .replace(/(?<!\w)_(?=\S)([^_\n]+?)(?<=\S)_(?!\w)/g, "$1")
+      .replace(PLACEHOLDER, (whole, index: string) => code[Number(index)] ?? whole)
       .replace(/\s+/g, " ")
       .trim()
   )
