@@ -301,7 +301,7 @@
       "description": "A new independent environment, built December 2026. An agent gets an instruction that refers to a shape by how it looks and a document that hides every size and position, buys that information one comparison at a time within a budget, edits exactly one element and submits. A deterministic verifier checks the final document. Scripted baselines over 1,000 seeds per level: the reference solver succeeds on 100%, random guessing on 5 to 12%, a visible-attribute shortcut on 12 to 31%. Includes keyed task generation for held-out runs, an agent harness and a thin OpenEnv adapter with conformance tests. No language model has been evaluated on it.",
       "liveUrl": "https://nitish-r-g.github.io/Portfolio/environments/reference-resolution/",
       "featured": true,
-      "repository": "https://github.com/NITISH-R-G/Portfolio/tree/a14fd455c8a1f5d3b752f89c136c0801287a0f4f/src/environments/reference-resolution",
+      "repository": "https://github.com/NITISH-R-G/Portfolio/tree/b9c116eefe52df02d43b5f55a786e79eec079ea2/src/environments/reference-resolution",
       "technologies": [
         "JavaScript",
         "Python"
@@ -316,15 +316,15 @@
         },
         {
           "label": "Task and limitations",
-          "url": "https://github.com/NITISH-R-G/Portfolio/blob/a14fd455c8a1f5d3b752f89c136c0801287a0f4f/src/environments/reference-resolution/README.md"
+          "url": "https://github.com/NITISH-R-G/Portfolio/blob/b9c116eefe52df02d43b5f55a786e79eec079ea2/src/environments/reference-resolution/README.md"
         },
         {
           "label": "Verifier",
-          "url": "https://github.com/NITISH-R-G/Portfolio/blob/a14fd455c8a1f5d3b752f89c136c0801287a0f4f/src/environments/reference-resolution/verifier.js"
+          "url": "https://github.com/NITISH-R-G/Portfolio/blob/b9c116eefe52df02d43b5f55a786e79eec079ea2/src/environments/reference-resolution/verifier.js"
         },
         {
           "label": "Tests",
-          "url": "https://github.com/NITISH-R-G/Portfolio/blob/a14fd455c8a1f5d3b752f89c136c0801287a0f4f/tests/env-reference-resolution.test.js"
+          "url": "https://github.com/NITISH-R-G/Portfolio/blob/b9c116eefe52df02d43b5f55a786e79eec079ea2/tests/env-reference-resolution.test.js"
         },
         {
           "label": "Baseline results",
@@ -332,15 +332,15 @@
         },
         {
           "label": "Agent harness",
-          "url": "https://github.com/NITISH-R-G/Portfolio/blob/a14fd455c8a1f5d3b752f89c136c0801287a0f4f/src/environments/harness/README.md"
+          "url": "https://github.com/NITISH-R-G/Portfolio/blob/b9c116eefe52df02d43b5f55a786e79eec079ea2/src/environments/harness/README.md"
         },
         {
           "label": "OpenEnv adapter",
-          "url": "https://github.com/NITISH-R-G/Portfolio/blob/a14fd455c8a1f5d3b752f89c136c0801287a0f4f/adapters/openenv/README.md"
+          "url": "https://github.com/NITISH-R-G/Portfolio/blob/b9c116eefe52df02d43b5f55a786e79eec079ea2/adapters/openenv/README.md"
         },
         {
           "label": "Source",
-          "url": "https://github.com/NITISH-R-G/Portfolio/tree/a14fd455c8a1f5d3b752f89c136c0801287a0f4f/src/environments/reference-resolution"
+          "url": "https://github.com/NITISH-R-G/Portfolio/tree/b9c116eefe52df02d43b5f55a786e79eec079ea2/src/environments/reference-resolution"
         }
       ]
     },

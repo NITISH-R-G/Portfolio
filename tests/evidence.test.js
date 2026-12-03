@@ -74,6 +74,18 @@ describe('the curated content', () => {
     }
   })
 
+  test('the demo page and the project card pin the same evidence', () => {
+    const card = manual.projects.find((p) => p.id === 'reference-resolution')
+    for (const { label, url } of REFERENCE_RESOLUTION_LINKS) {
+      assert.equal(card.links.find((link) => link.label === label)?.url, url, label)
+    }
+  })
+
+  test('baseline results stay on the implementation that produced them', () => {
+    const { url } = REFERENCE_RESOLUTION_LINKS.find((link) => link.label === 'Baseline results')
+    assert.match(url, /\/blob\/a14fd455c8a1f5d3b752f89c136c0801287a0f4f\//)
+  })
+
   test('withdrawn projects stay hidden and unmentioned', () => {
     assert.doesNotMatch(JSON.stringify(manual), /road\s?sos|intelli[- ]?credit/i)
     for (const id of ['github-roadsos', 'github-intelli-credit', 'github-intelli-credit-v1', 'github-intelli-credit-v2']) {

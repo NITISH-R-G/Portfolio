@@ -11,6 +11,7 @@ import {
   REFERENCE_RESOLUTION_LINKS,
   REFERENCE_RESOLUTION_SUMMARY,
 } from "@/environments/reference-resolution/links.js"
+import { metaDescription } from "@/features/portfolio/seo/plain-text"
 
 import { ReferenceResolutionDemo } from "./demo"
 
@@ -18,7 +19,7 @@ const title = "Reference resolution environment"
 
 export const metadata: Metadata = {
   title,
-  description: REFERENCE_RESOLUTION_SUMMARY,
+  description: metaDescription(REFERENCE_RESOLUTION_SUMMARY),
   alternates: { canonical: "/environments/reference-resolution/" },
 }
 
