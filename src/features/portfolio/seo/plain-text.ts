@@ -28,33 +28,50 @@ const SENTENCE_BREAK = new RegExp(
 
 const PLACEHOLDER = /\uE000(\d+)\uE000/g
 
+/** Where the next backtick run of exactly this length starts, or -1. */
+function closingRun(text: string, from: number, length: number): number {
+  const runs = /`+/g
+  runs.lastIndex = from
+  for (let run = runs.exec(text); run; run = runs.exec(text)) {
+    if (run[0].length === length) return run.index
+  }
+  return -1
+}
+
+/** One space of padding lets a code span start or end with a backtick. */
+function unpad(contents: string): string {
+  const padded = contents.startsWith(" ") && contents.endsWith(" ")
+  return padded && contents.trim() ? contents.slice(1, -1) : contents
+}
+
 /**
- * Code span contents are literal, so they sit out the Markdown and HTML replacements. As in
- * CommonMark, a span closes at the next backtick run of the same length, so a longer span may
- * hold shorter runs. A scan, because the equivalent pattern backtracks badly.
+ * Code span contents and escaped backticks are literal, so they sit out the Markdown and HTML
+ * replacements. As in CommonMark, a span closes at the next backtick run of the same length, and
+ * a backtick inside an HTML tag opens nothing. A scan, because one pattern backtracks badly.
  */
 function setCodeAside(markdown: string, code: string[]): string {
-  // Text at even positions, backtick runs at odd ones.
-  const parts = markdown.split(/(`+)/)
-  let out = parts[0]
-  let open = 1
-  while (open < parts.length) {
-    let close = open + 2
-    while (close < parts.length && parts[close].length !== parts[open].length) close += 2
-    if (close >= parts.length) {
-      out += parts[open] + parts[open + 1]
-      open += 2
+  const aside = (contents: string) => `\uE000${code.push(contents) - 1}\uE000`
+  // An escaped backslash or backtick, a tag, or a backtick run: whichever starts first.
+  const tokens = /\\[\\`]|<\/?[a-z][^<>]*>|`+/gi
+  let out = ""
+  let copied = 0
+  for (let match = tokens.exec(markdown); match; match = tokens.exec(markdown)) {
+    const [token] = match
+    let end = tokens.lastIndex
+    let literal = "`"
+    if (token.startsWith("`")) {
+      const close = closingRun(markdown, end, token.length)
+      if (close < 0) continue
+      literal = unpad(markdown.slice(end, close))
+      end = close + token.length
+    } else if (token !== "\\`") {
       continue
     }
-    let contents = parts.slice(open + 1, close).join("")
-    // One space of padding lets a span start or end with a backtick.
-    if (contents.startsWith(" ") && contents.endsWith(" ") && contents.trim()) {
-      contents = contents.slice(1, -1)
-    }
-    out += `\uE000${code.push(contents) - 1}\uE000${parts[close + 1]}`
-    open = close + 2
+    out += markdown.slice(copied, match.index) + aside(literal)
+    copied = end
+    tokens.lastIndex = end
   }
-  return out
+  return out + markdown.slice(copied)
 }
 
 export function toPlainText(markdown: string): string {

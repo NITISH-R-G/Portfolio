@@ -49,6 +49,19 @@ describe("toPlainText", () => {
     )
   })
 
+  it("treats an escaped backtick as text, not as a code span delimiter", () => {
+    expect(toPlainText("\\`**bold**\\`")).toBe("`bold`")
+    expect(toPlainText("A \\\\`<b>` pair")).toBe("A \\\\<b> pair")
+    expect(toPlainText("`a\\` stays")).toBe("a\\ stays")
+  })
+
+  it("opens no code span on a backtick inside an HTML tag", () => {
+    expect(toPlainText('<span title="`">one</span> and <span title="`">two</span>.')).toBe(
+      "one and two."
+    )
+    expect(toPlainText('`<span title="`"> end')).toBe('<span title=""> end')
+  })
+
   it("accepts every form of link title", () => {
     expect(toPlainText("[a](https://x.example 'one') [b](https://x.example (two))")).toBe("a b")
   })
