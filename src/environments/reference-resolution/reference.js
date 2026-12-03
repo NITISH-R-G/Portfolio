@@ -27,11 +27,11 @@ export function resolveTarget(elements, spec) {
       (e) =>
         e.id !== anchor.id &&
         e.shape === step.shape &&
-        (relation.greater ? e[relation.by] > anchor[relation.by] : e[relation.by] < anchor[relation.by]),
+        (relation.greater ? e[relation.by] > anchor[relation.by] : e[relation.by] < anchor[relation.by])
     )
     counts.push(candidates.length)
     const extreme = EXTREMES[step.extreme]
-    current = order(candidates, extreme.by, extreme.greater)[0]
+    current = order(candidates, extreme.by, extreme.greater)[step.nth - 1]
     if (!current) return null
   }
   return { id: current.id, candidateCounts: counts }

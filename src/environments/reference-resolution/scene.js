@@ -1,65 +1,51 @@
 /**
- * Seeded task generation.
+ * Task generation.
  *
  * A scene is a handful of shapes whose geometry the agent never sees. The instruction refers to
  * one of them by what it looks like when rendered ("the second largest red element"), and the
  * source the agent reads says nothing about size or position.
  *
- * Everything here is a pure function of `(seed, level)`. Ties are impossible by construction:
- * areas, x positions and y positions are each drawn without replacement.
+ * A task is a pure function of `(seed, level, secret)`. With no secret the task is public and
+ * anyone can regenerate it, which is what development seeds and the browser demo want. A host
+ * evaluating an agent it does not trust supplies a secret, and the seed then identifies a task
+ * only to someone who also holds it. Element ids come from their own stream.
+ *
+ * Ties are impossible by construction: areas, x positions and y positions are each drawn
+ * without replacement.
  *
  * @module environments/reference-resolution/scene
  */
 
 import { COLOURS, EXTREMES, ORDINALS, RELATIONS, SHAPES, TARGET_COLOURS } from './constants.js'
 import { resolveTarget } from './reference.js'
+import { createRng } from './rng.js'
 
 /**
- * `queryBudget` is the reference solver's worst case for `n` elements, so every seed is solvable:
- * `2n` to find the k-th largest anchor (k is at most 3), plus `2n - 3` for each further hop
- * (one side test per element, then one comparison per surviving candidate). It stays well below
- * the roughly `3 * n * log2(n)` comparisons needed to order the whole scene on all three keys.
+ * `queryBudget` is the reference solver's worst case for `n` elements, so every task is
+ * solvable: `2n` to find the k-th largest anchor (k is at most 3), plus `3n` for each further
+ * hop (one side test per element, then at most two comparisons to keep the best two). It stays
+ * below the roughly `3 * n * log2(n)` comparisons needed to order the whole scene on all keys.
  */
 export const LEVELS = Object.freeze({
   1: Object.freeze({ elements: 8, hops: 1, queryBudget: 16 }),
-  2: Object.freeze({ elements: 12, hops: 2, queryBudget: 45 }),
-  3: Object.freeze({ elements: 16, hops: 3, queryBudget: 90 }),
+  2: Object.freeze({ elements: 12, hops: 2, queryBudget: 60 }),
+  3: Object.freeze({ elements: 16, hops: 3, queryBudget: 128 }),
 })
 
-const MAX_ATTEMPTS = 2000
+/** Comparisons the browser demo, the baselines and the harness add on top for other actions. */
+export const SPARE_STEPS = 8
 
-/** mulberry32: small, seedable, and identical in Node and every browser. */
-export function createRng(seed) {
-  let state = seed >>> 0
-  const next = () => {
-    state = (state + 0x6d2b79f5) >>> 0
-    let t = state
-    t = Math.imul(t ^ (t >>> 15), t | 1)
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61)
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
-  }
-  next.int = (n) => Math.floor(next() * n)
-  next.pick = (items) => items[next.int(items.length)]
-  next.shuffle = (items) => {
-    const out = [...items]
-    for (let i = out.length - 1; i > 0; i -= 1) {
-      const j = next.int(i + 1)
-      ;[out[i], out[j]] = [out[j], out[i]]
-    }
-    return out
-  }
-  return next
-}
+const MAX_ATTEMPTS = 5000
 
 const distinct = (rng, count, low, step, slots) =>
   rng.shuffle(Array.from({ length: slots }, (_, i) => low + i * step)).slice(0, count)
 
-function drawElements(rng, count) {
+function drawElements(rng, idRng, count) {
   const areas = distinct(rng, count, 400, 120, 60)
   const xs = distinct(rng, count, 40, 20, 46)
   const ys = distinct(rng, count, 40, 20, 31)
   const ids = new Set()
-  while (ids.size < count) ids.add(`e${(rng.int(0xffffff) + 0x1000000).toString(16).slice(1)}`)
+  while (ids.size < count) ids.add(`e${(idRng.int(0xffffff) + 0x1000000).toString(16).slice(1)}`)
   const fills = Object.values(COLOURS)
   return [...ids].map((id, i) => ({
     id,
@@ -73,10 +59,14 @@ function drawElements(rng, count) {
 
 function drawSpec(rng, hops) {
   const colours = Object.keys(COLOURS)
-  const anchor = { rank: rng.int(ORDINALS.length) + 1, colour: rng.pick(colours) }
+  const anchor = {
+    rank: rng.int(ORDINALS.length) + 1,
+    colour: rng.pick(colours),
+  }
   const steps = []
   for (let i = 1; i < hops; i += 1) {
     steps.push({
+      nth: rng.int(2) + 1,
       extreme: rng.pick(Object.keys(EXTREMES)),
       shape: rng.pick(SHAPES),
       relation: rng.pick(Object.keys(RELATIONS)),
@@ -89,40 +79,51 @@ function drawSpec(rng, hops) {
 export function describe(spec, targetColour) {
   let phrase = `the ${ORDINALS[spec.anchor.rank - 1]} ${spec.anchor.colour} element`
   for (const step of spec.steps) {
-    phrase = `the ${step.extreme} ${step.shape} ${step.relation} ${phrase}`
+    const nth = step.nth === 2 ? 'second ' : ''
+    phrase = `the ${nth}${step.extreme} ${step.shape} ${step.relation} ${phrase}`
   }
   return `Change the fill of ${phrase} to ${targetColour}.`
+}
+
+const freeze = (value) => {
+  if (value && typeof value === 'object') Object.values(value).forEach(freeze)
+  return Object.freeze(value)
 }
 
 /**
  * @param {number} seed
  * @param {1|2|3} level
+ * @param {string} [secret]  Held by the host. Never part of an observation or a log.
  */
-export function generateTask(seed, level) {
+export function generateTask(seed, level, secret = '') {
   if (!Number.isInteger(seed) || seed < 0 || seed > 0xffffffff) {
     throw new RangeError(`seed must be an integer from 0 to 4294967295, got ${seed}`)
   }
   const config = Object.hasOwn(LEVELS, level) ? LEVELS[level] : undefined
   if (!config) throw new RangeError(`unknown level ${level}`)
+  if (typeof secret !== 'string') throw new TypeError('secret must be a string')
 
-  const rng = createRng((Math.imul(seed, 2654435761) ^ level) >>> 0)
+  const key = JSON.stringify([secret, seed, Number(level)])
+  const rng = createRng(`scene ${key}`)
+  const idRng = createRng(`ids ${key}`)
   for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt += 1) {
-    const elements = drawElements(rng, config.elements)
+    const elements = drawElements(rng, idRng, config.elements)
     const spec = drawSpec(rng, config.hops)
-    // Rejected unless every stage of the chain has a real choice to make: a stage with one
-    // candidate could be answered without looking.
+    // Rejected unless every stage of the chain has a real choice to make: a stage with no more
+    // candidates than the rank asked for could be answered with less looking.
     const resolution = resolveTarget(elements, spec)
-    if (!resolution || resolution.candidateCounts.some((n, i) => n < (i === 0 ? spec.anchor.rank + 1 : 2))) continue
+    const ranks = [spec.anchor.rank, ...spec.steps.map((step) => step.nth)]
+    if (!resolution || resolution.candidateCounts.some((n, i) => n < ranks[i] + 1)) continue
 
     const colourName = rng.pick(Object.keys(TARGET_COLOURS))
-    return Object.freeze({
-      level,
-      elements: Object.freeze(rng.shuffle(elements).map((e) => Object.freeze(e))),
+    return freeze({
+      level: Number(level),
+      elements: rng.shuffle(elements),
       spec,
       targetFill: TARGET_COLOURS[colourName],
       instruction: describe(spec, `${colourName} (${TARGET_COLOURS[colourName]})`),
       queryBudget: config.queryBudget,
-      maxSteps: config.queryBudget + 8,
+      maxSteps: config.queryBudget + SPARE_STEPS,
     })
   }
   throw new Error(`no unambiguous task for seed ${seed} at level ${level}`)

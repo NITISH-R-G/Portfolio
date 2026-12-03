@@ -18,13 +18,17 @@
  * positive shaping, so there is nothing to farm. Reward is a training signal; success is the
  * verifier's answer, and the two are reported separately.
  *
- * The task, with its hidden geometry, lives in this closure. The seed is not part of any
- * observation: anyone holding both the seed and this source can regenerate the answer.
+ * ## Trust
+ * The task, with its hidden geometry, lives in this closure. Whoever holds this object is the
+ * trusted host: it can choose seeds, read `reveal()` after the end and supply the secret. An
+ * untrusted agent must be given observations and nothing else, and its actions passed to
+ * `step` as plain data. The harness in `../harness/` does that. Running an agent's code in
+ * the same JavaScript realm as this object is not isolation.
  *
  * @module environments/reference-resolution/env
  */
 
-import { generateTask } from './scene.js'
+import { generateTask, SPARE_STEPS } from './scene.js'
 import { verify } from './verifier.js'
 
 export const INVALID_ACTION_REWARD = -0.02
@@ -33,7 +37,11 @@ export const SUCCESS_REWARD = 1
 const KEYS = Object.freeze(['x', 'y', 'area'])
 const HEX = /^#[0-9a-f]{6}$/
 
-export function createEnv() {
+/**
+ * @param {{secret?: string}} [options] Host-only. Without it tasks are public and reproducible
+ *   by anyone.
+ */
+export function createEnv({ secret = '' } = {}) {
   let task = null
   let document = []
   let queries = 0
@@ -44,7 +52,12 @@ export function createEnv() {
   const observe = (last, reward) => ({
     observation: {
       instruction: task.instruction,
-      document: document.map((e) => ({ id: e.id, shape: e.shape, fill: e.fill, geometry: '{{hidden}}' })),
+      document: document.map((e) => ({
+        id: e.id,
+        shape: e.shape,
+        fill: e.fill,
+        geometry: '{{hidden}}',
+      })),
       comparisonsLeft: task.queryBudget - queries,
       stepsLeft: task.maxSteps - steps,
       last,
@@ -52,7 +65,10 @@ export function createEnv() {
     reward,
     done,
     /** Present only once the episode is over. */
-    verification: verdict && { success: verdict.success, failures: [...verdict.failures] },
+    verification: verdict && {
+      success: verdict.success,
+      failures: [...verdict.failures],
+    },
   })
 
   const finish = (submitted) => {
@@ -65,23 +81,40 @@ export function createEnv() {
     const find = (id) => document.find((e) => e.id === id)
     if (action === null || typeof action !== 'object') return { ok: false, error: 'malformed-action' }
 
-    switch (action.type) {
+    // Each field is read exactly once, so an object whose getters answer differently the second
+    // time cannot pass validation with one value and act with another.
+    let fields
+    try {
+      const { type, a, b, by, id, fill } = action
+      fields = { type, a, b, by, id, fill }
+    } catch {
+      return { ok: false, error: 'malformed-action' }
+    }
+    const { type, a, b, by, id, fill } = fields
+
+    switch (type) {
       case 'compare': {
-        const { a, b, by } = action
         if (!KEYS.includes(by)) return { ok: false, error: 'unknown-comparison-key' }
         if (!find(a) || !find(b)) return { ok: false, error: 'unknown-element' }
         if (a === b) return { ok: false, error: 'same-element' }
         if (queries >= task.queryBudget) return { ok: false, error: 'comparison-budget-exhausted' }
         queries += 1
         const value = (id) => task.elements.find((e) => e.id === id)[by]
-        return { ok: true, type: 'compare', a, b, by, greater: value(a) > value(b) ? a : b }
+        return {
+          ok: true,
+          type: 'compare',
+          a,
+          b,
+          by,
+          greater: value(a) > value(b) ? a : b,
+        }
       }
       case 'set_fill': {
-        const element = find(action.id)
+        const element = find(id)
         if (!element) return { ok: false, error: 'unknown-element' }
-        if (typeof action.fill !== 'string' || !HEX.test(action.fill)) return { ok: false, error: 'invalid-fill' }
-        element.fill = action.fill
-        return { ok: true, type: 'set_fill', id: action.id, fill: action.fill }
+        if (typeof fill !== 'string' || !HEX.test(fill)) return { ok: false, error: 'invalid-fill' }
+        element.fill = fill
+        return { ok: true, type: 'set_fill', id: element.id, fill }
       }
       case 'submit':
         return { ok: true, type: 'submit' }
@@ -91,10 +124,21 @@ export function createEnv() {
   }
 
   return {
-    /** @param {{seed: number, level?: 1|2|3}} options */
-    reset({ seed, level = 1 }) {
-      task = generateTask(seed, level)
-      document = task.elements.map((e) => ({ id: e.id, shape: e.shape, fill: e.fill }))
+    /**
+     * @param {{seed: number, level?: 1|2|3, queryBudget?: number}} options `queryBudget`
+     *   replaces the level's comparison budget, to measure a policy under a tighter one.
+     */
+    reset({ seed, level = 1, queryBudget }) {
+      const generated = generateTask(seed, level, secret)
+      if (queryBudget !== undefined && !(Number.isInteger(queryBudget) && queryBudget >= 0 && queryBudget <= 1000)) {
+        throw new RangeError(`queryBudget must be an integer from 0 to 1000, got ${queryBudget}`)
+      }
+      task = queryBudget === undefined ? generated : { ...generated, queryBudget, maxSteps: queryBudget + SPARE_STEPS }
+      document = task.elements.map((e) => ({
+        id: e.id,
+        shape: e.shape,
+        fill: e.fill,
+      }))
       queries = 0
       steps = 0
       done = false
@@ -120,7 +164,10 @@ export function createEnv() {
     /** Hidden geometry and the right answer, for showing a reader after the episode. */
     reveal() {
       if (!done) throw new Error('reveal() is only available after the episode has ended')
-      return { elements: task.elements.map((e) => ({ ...e })), targetId: verdict.targetId }
+      return {
+        elements: task.elements.map((e) => ({ ...e })),
+        targetId: verdict.targetId,
+      }
     },
 
     /** Comparisons and steps used so far, for the evaluation harness. */

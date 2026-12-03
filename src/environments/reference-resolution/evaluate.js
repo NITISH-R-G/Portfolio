@@ -30,7 +30,7 @@ export function evaluate({ episodes = 1000 } = {}) {
       let total = 0
       let most = 0
       for (let seed = 0; seed < episodes; seed += 1) {
-        const outcome = policy(env, env.reset({ seed, level }), seed)
+        const outcome = policy(env, env.reset({ seed, level }))
         if (outcome.verification.success) successes += 1
         const { comparisons } = env.usage()
         total += comparisons
@@ -47,5 +47,10 @@ export function evaluate({ episodes = 1000 } = {}) {
       })
     }
   }
-  return { environment: 'reference-resolution', episodesPerCell: episodes, seeds: `0..${episodes - 1}`, results }
+  return {
+    environment: 'reference-resolution',
+    episodesPerCell: episodes,
+    seeds: `0..${episodes - 1}`,
+    results,
+  }
 }

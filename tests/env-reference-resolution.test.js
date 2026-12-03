@@ -1,11 +1,13 @@
 import assert from 'node:assert/strict'
+import { createHash } from 'node:crypto'
 import fs from 'node:fs'
 import { describe, test } from 'node:test'
 
-import { INVALID_ACTION_REWARD, createEnv } from '../src/environments/reference-resolution/env.js'
+import { createEnv, INVALID_ACTION_REWARD } from '../src/environments/reference-resolution/env.js'
 import { evaluate } from '../src/environments/reference-resolution/evaluate.js'
 import { parseInstruction, policies } from '../src/environments/reference-resolution/policies.js'
-import { LEVELS, generateTask } from '../src/environments/reference-resolution/scene.js'
+import { createRng, sha256Hex } from '../src/environments/reference-resolution/rng.js'
+import { generateTask, LEVELS, SPARE_STEPS } from '../src/environments/reference-resolution/scene.js'
 import { verify } from '../src/environments/reference-resolution/verifier.js'
 
 const levels = [1, 2, 3]
@@ -25,7 +27,7 @@ function secondOracle(task) {
   let current = pool.find((e) => pool.filter((o) => o.area > e.area).length === rank - 1)
 
   for (let i = parts.length - 3; i >= 0; i -= 2) {
-    const [, extreme, shape] = /^the (\w+) (rect|circle)$/.exec(parts[i])
+    const [, second, extreme, shape] = /^the (second )?(\w+) (rect|circle)$/.exec(parts[i])
     const anchor = current
     const side = {
       'right of': (e) => e.x - anchor.x,
@@ -34,11 +36,15 @@ function secondOracle(task) {
       above: (e) => anchor.y - e.y,
     }[parts[i + 1]]
     const value = {
-      leftmost: (e) => -e.x, rightmost: (e) => e.x, topmost: (e) => -e.y,
-      bottommost: (e) => e.y, largest: (e) => e.area, smallest: (e) => -e.area,
+      leftmost: (e) => -e.x,
+      rightmost: (e) => e.x,
+      topmost: (e) => -e.y,
+      bottommost: (e) => e.y,
+      largest: (e) => e.area,
+      smallest: (e) => -e.area,
     }[extreme]
     const pool2 = task.elements.filter((e) => e !== anchor && e.shape === shape && side(e) > 0)
-    current = pool2.reduce((best, e) => (value(e) > value(best) ? e : best))
+    current = pool2.find((e) => pool2.filter((o) => value(o) > value(e)).length === (second ? 1 : 0))
   }
   return current.id
 }
@@ -72,7 +78,10 @@ describe('reference resolution: the task and its observation', () => {
 
   test('the observation carries no geometry, no seed and no answer', () => {
     for (const level of levels) {
-      const { observation, verification } = createEnv().reset({ seed: 1234567, level })
+      const { observation, verification } = createEnv().reset({
+        seed: 1234567,
+        level,
+      })
       assert.equal(verification, null)
       for (const element of observation.document) {
         assert.deepEqual(Object.keys(element).sort(), ['fill', 'geometry', 'id', 'shape'])
@@ -155,7 +164,11 @@ describe('reference resolution: success and failure', () => {
   test('painting everything with the requested colour fails', () => {
     for (const level of levels) {
       const { env, start, fill } = episode(3, level)
-      const actions = start.observation.document.map((e) => ({ type: 'set_fill', id: e.id, fill }))
+      const actions = start.observation.document.map((e) => ({
+        type: 'set_fill',
+        id: e.id,
+        fill,
+      }))
       const out = run(env, [...actions, { type: 'submit' }])
       assert.equal(out.verification.success, false)
       assert.equal(out.reward, 0)
@@ -178,7 +191,7 @@ describe('reference resolution: success and failure', () => {
       for (const seed of seeds(1500)) {
         const task = generateTask(seed, level)
         const solved = task.elements.map((e) =>
-          e.id === secondOracle(task) ? { ...e, fill: task.targetFill } : { ...e },
+          e.id === secondOracle(task) ? { ...e, fill: task.targetFill } : { ...e }
         )
         assert.deepEqual(verify(task, solved, { submitted: true }).failures, [], `${level}/${seed}`)
       }
@@ -199,11 +212,14 @@ describe('reference resolution: success and failure', () => {
 
   test('the verifier rejects a document whose structure was tampered with', () => {
     const task = generateTask(9, 1)
-    const good = task.elements.map((e) =>
-      e.id === secondOracle(task) ? { ...e, fill: task.targetFill } : { ...e },
-    )
-    const tampered = [good.slice(1), [...good, good[0]], [...good].reverse(), null,
-      good.map((e, i) => (i === 0 ? { ...e, shape: 'path' } : e))]
+    const good = task.elements.map((e) => (e.id === secondOracle(task) ? { ...e, fill: task.targetFill } : { ...e }))
+    const tampered = [
+      good.slice(1),
+      [...good, good[0]],
+      [...good].reverse(),
+      null,
+      good.map((e, i) => (i === 0 ? { ...e, shape: 'path' } : e)),
+    ]
     for (const document of tampered) {
       assert.ok(verify(task, document, { submitted: true }).failures.includes('document-structure-changed'))
     }
@@ -256,7 +272,10 @@ describe('reference resolution: limits and invalid actions', () => {
     let out = env.step({ type: 'set_fill', id: targetId, fill })
     while (!out.done) out = env.step({ type: 'set_fill', id: targetId, fill })
     assert.equal(out.observation.stepsLeft, 0)
-    assert.deepEqual(out.verification, { success: false, failures: ['not-submitted'] })
+    assert.deepEqual(out.verification, {
+      success: false,
+      failures: ['not-submitted'],
+    })
     assert.equal(env.step({ type: 'submit' }).reward, 0)
   })
 
@@ -268,19 +287,149 @@ describe('reference resolution: limits and invalid actions', () => {
   })
 })
 
+describe('reference resolution: leakage and hostile input', () => {
+  test('the keyed hash is SHA-256', () => {
+    for (const text of ['', 'abc', 'a'.repeat(55), 'a'.repeat(56), 'a'.repeat(64), 'a'.repeat(1000), 'é€𝄞']) {
+      assert.equal(sha256Hex(text), createHash('sha256').update(text).digest('hex'), `length ${text.length}`)
+    }
+    const a = createRng('key')
+    const b = createRng('key')
+    const drawn = Array.from({ length: 40 }, () => a())
+    assert.deepEqual(
+      drawn,
+      Array.from({ length: 40 }, () => b())
+    )
+    assert.ok(drawn.every((x) => x >= 0 && x < 1))
+    assert.notEqual(drawn[0], createRng('other key')())
+  })
+
+  test('with a host secret the seed alone no longer identifies a task', () => {
+    const secret = 'test-only-secret'
+    let sameTarget = 0
+    for (const seed of seeds(200)) {
+      const held = createEnv({ secret }).reset({ seed, level: 2 }).observation
+      assert.deepEqual(held, createEnv({ secret }).reset({ seed, level: 2 }).observation)
+      const guessed = generateTask(seed, 2)
+      const shared = held.document.filter((e) => guessed.elements.some((g) => g.id === e.id))
+      assert.equal(shared.length, 0, `seed ${seed}`)
+      if (held.instruction === guessed.instruction) sameTarget += 1
+      assert.ok(!JSON.stringify(held).includes(secret))
+    }
+    assert.ok(sameTarget < 10, String(sameTarget))
+    assert.notDeepEqual(
+      createEnv({ secret }).reset({ seed: 1 }),
+      createEnv({ secret: `${secret}2` }).reset({ seed: 1 })
+    )
+    assert.throws(() => createEnv({ secret: 42 }).reset({ seed: 1 }), TypeError)
+  })
+
+  test('a keyed task is solved and verified like any other', () => {
+    const env = createEnv({ secret: 'test-only-secret' })
+    for (const level of levels) {
+      for (const seed of seeds(200)) {
+        assert.equal(policies.reference(env, env.reset({ seed, level })).verification.success, true)
+      }
+    }
+  })
+
+  test('nothing handed to the agent can be used to change the environment', () => {
+    const { env, start, targetId, fill } = episode()
+    const copy = structuredClone(start.observation)
+    start.observation.document.forEach((e) => (e.fill = fill))
+    start.observation.document.length = 0
+    const next = env.step({ type: 'nothing' }).observation
+    assert.deepEqual(next.document, copy.document)
+    const out = run(env, [{ type: 'set_fill', id: targetId, fill }, { type: 'submit' }])
+    out.verification.success = false
+    out.verification.failures.push('tampered')
+    assert.deepEqual(env.step({ type: 'submit' }).verification, {
+      success: true,
+      failures: [],
+    })
+    env.reveal().elements.forEach((e) => (e.area = 0))
+    assert.ok(env.reveal().elements.every((e) => e.area > 0))
+  })
+
+  test('a generated task is frozen all the way down', () => {
+    const task = generateTask(4, 3)
+    for (const value of [task, task.elements, task.elements[0], task.spec, task.spec.anchor, task.spec.steps[0]]) {
+      assert.ok(Object.isFrozen(value))
+    }
+  })
+
+  test('an action field that answers differently on a second read is read once', () => {
+    const { env, targetId, others } = episode()
+    let reads = 0
+    const shifty = {
+      type: 'set_fill',
+      id: targetId,
+      get fill() {
+        reads += 1
+        return reads === 1 ? '#000000' : 'url(#x)'
+      },
+    }
+    assert.equal(env.step(shifty).observation.last.fill, '#000000')
+    assert.equal(reads, 1)
+
+    let keyReads = 0
+    const sideways = {
+      type: 'compare',
+      a: targetId,
+      b: others[0],
+      get by() {
+        keyReads += 1
+        return keyReads === 1 ? 'x' : '__proto__'
+      },
+    }
+    assert.equal(env.step(sideways).observation.last.by, 'x')
+    assert.equal(keyReads, 1)
+  })
+
+  test('an action that throws when read is rejected like any malformed one', () => {
+    const { env, start } = episode()
+    const out = env.step({
+      get type() {
+        throw new Error('boom')
+      },
+    })
+    assert.equal(out.observation.last.error, 'malformed-action')
+    assert.equal(out.reward, INVALID_ACTION_REWARD)
+    assert.equal(out.observation.stepsLeft, start.observation.stepsLeft - 1)
+  })
+
+  test('a host can tighten the comparison budget, and only to a sane number', () => {
+    const env = createEnv()
+    const start = env.reset({ seed: 3, level: 2, queryBudget: 0 })
+    assert.equal(start.observation.comparisonsLeft, 0)
+    assert.equal(start.observation.stepsLeft, SPARE_STEPS)
+    const [a, b] = start.observation.document
+    const over = env.step({ type: 'compare', a: a.id, b: b.id, by: 'x' })
+    assert.equal(over.observation.last.error, 'comparison-budget-exhausted')
+    assert.equal(env.reset({ seed: 3, level: 2 }).observation.comparisonsLeft, LEVELS[2].queryBudget)
+    for (const queryBudget of [-1, 1.5, 1001, '5', null, Number.POSITIVE_INFINITY]) {
+      assert.throws(() => env.reset({ seed: 3, level: 2, queryBudget }), RangeError, String(queryBudget))
+    }
+  })
+
+  test('both ranks appear at the further hops', () => {
+    const ranks = new Set(seeds(300).flatMap((seed) => generateTask(seed, 3).spec.steps.map((s) => s.nth)))
+    assert.deepEqual([...ranks].sort(), [1, 2])
+  })
+})
+
 describe('reference resolution: policies and results', () => {
   test('no policy can read the ground truth or the verifier', () => {
     const source = fs.readFileSync('src/environments/reference-resolution/policies.js', 'utf8')
     const imports = [...source.matchAll(/from '([^']+)'/g)].map((m) => m[1])
-    assert.deepEqual(imports, ['./constants.js', './scene.js'])
-    assert.ok(!/generateTask|resolveTarget|reveal|verify/.test(source))
+    assert.deepEqual(imports, ['./constants.js', './rng.js'])
+    assert.ok(!/generateTask|resolveTarget|reveal|verify|\bseed\b\)/.test(source))
   })
 
   test('the reference solution solves every seed from observations alone, within budget', () => {
     for (const level of levels) {
       const env = createEnv()
       for (const seed of seeds(3000)) {
-        const out = policies.reference(env, env.reset({ seed, level }), seed)
+        const out = policies.reference(env, env.reset({ seed, level }))
         assert.equal(out.verification.success, true, `${level}/${seed}`)
         assert.ok(env.usage().comparisons <= LEVELS[level].queryBudget)
       }
