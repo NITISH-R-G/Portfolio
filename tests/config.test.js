@@ -60,7 +60,7 @@ describe('config resolution', () => {
     const { config } = resolveConfig({
       identity: { name: 'Ada', headline: 'Engineer', summary: 'Builds things.' },
     })
-    assert.equal(config.site.title, 'Ada — Engineer')
+    assert.equal(config.site.title, 'Ada | Engineer')
     assert.equal(config.site.description, 'Builds things.')
   })
 

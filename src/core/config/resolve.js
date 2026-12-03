@@ -176,7 +176,7 @@ export function resolveConfig(userConfig) {
   if (!config.site.title) {
     config.site.title = [config.identity.name, config.identity.headline]
       .filter(Boolean)
-      .join(' — ') || 'Portfolio'
+      .join(' | ') || 'Portfolio'
   }
   if (!config.site.description) {
     config.site.description = config.identity.summary || ''

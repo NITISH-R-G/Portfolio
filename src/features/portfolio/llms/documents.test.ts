@@ -107,7 +107,7 @@ describe("the page as Markdown", () => {
     expect(md).toContain("### [Analytical Engine Co](https://engine.example)")
     expect(md).toContain("1842 – Present")
     expect(md).toContain("Technologies: Punch cards")
-    expect(md).toContain("- [Bernoulli numbers](https://cert.example/g) — Royal Society · 1843-01-01")
+    expect(md).toContain("- [Bernoulli numbers](https://cert.example/g), Royal Society · 1843-01-01")
   })
 
   it("keeps a link intact when its URL has spaces or parentheses", () => {
