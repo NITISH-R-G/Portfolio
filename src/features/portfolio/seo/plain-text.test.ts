@@ -41,6 +41,14 @@ describe("toPlainText", () => {
     expect(toPlainText("[`code`](https://x.example) and ``two``")).toBe("code and two")
   })
 
+  it("closes a code span only on a backtick run of the same length", () => {
+    expect(toPlainText("Use ``a `<T>` b``.")).toBe("Use a `<T>` b.")
+    expect(toPlainText("Type `` ` `` or ``` ``x`` ``` here.")).toBe("Type ` or ``x`` here.")
+    expect(toPlainText("An unpaired ` mark with <b>tags</b> ``and more")).toBe(
+      "An unpaired mark with tags and more"
+    )
+  })
+
   it("accepts every form of link title", () => {
     expect(toPlainText("[a](https://x.example 'one') [b](https://x.example (two))")).toBe("a b")
   })
