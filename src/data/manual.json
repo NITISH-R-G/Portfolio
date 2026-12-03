@@ -1,6 +1,6 @@
 {
   "identity": {
-    "summary": "I build AI agents and the systems that test them: tasks with hidden state, verifiers that check what actually happened, and evaluations I try to break before I trust them. My work centres on agentic AI, multi-agent systems, MCP and Claude Code driven engineering.\n\nStart with the evidence. [EV Grid Oracle](https://github.com/NITISH-R-G/ev-grid-oracle) is an OpenEnv environment with a component reward and reward hacking checks. [svg-ambiguity-bench](https://github.com/NITISH-R-G/svg-ambiguity-bench) is a pre-registered study with a format-matched control. The [reference resolution environment](https://nitish-r-g.github.io/Portfolio/environments/reference-resolution/) is new and runs in your browser.\n\nI led team CODESTREAK to the Top 800 of 31,000+ teams in the Meta PyTorch OpenEnv Hackathon and placed #73 globally in HackerRank Orchestrate, June 2026. I am a Computer Vision Research Intern at Auric AI Labs (September 2026 to January 2027), and study B.S. Data Science and Applications at IIT Madras and B.E. Computer Science and Engineering at SIET. Working with Project NANDA (MIT Media Lab).\n\nBeyond code: I organised PSGPS NEXUS, my school's flagship ticketed event, solo at 16, handling sponsorships, ticketing, technology, design and logistics for 1,000+ participants. I head the coding club at SIET, brought the whole SIET AI Lab into HackerRank Orchestrate, and founded Global Data Intelligence Network."
+    "summary": "I build AI agents and the systems that test them: tasks with hidden state, verifiers that check what actually happened, and evaluations I try to break before I trust them. My work centres on agentic AI, multi-agent systems, MCP and Claude Code driven engineering.\n\nStart with the evidence. [EV Grid Oracle](https://github.com/NITISH-R-G/ev-grid-oracle) is an OpenEnv environment with a component reward and heuristic reward hacking checks. [svg-ambiguity-bench](https://github.com/NITISH-R-G/svg-ambiguity-bench) is a pre-registered study with a format-matched control. The [reference resolution environment](https://nitish-r-g.github.io/Portfolio/environments/reference-resolution/) is new and runs in your browser.\n\nI led team CODESTREAK to the Top 800 of 31,000+ teams in the Meta PyTorch OpenEnv Hackathon and placed #73 globally in HackerRank Orchestrate, June 2026. I am a Computer Vision Research Intern at Auric AI Labs (September 2026 to January 2027), and study B.S. Data Science and Applications at IIT Madras and B.E. Computer Science and Engineering at SIET. Working with Project NANDA (MIT Media Lab).\n\nBeyond code: I organised PSGPS NEXUS, my school's flagship ticketed event, solo at 16, handling sponsorships, ticketing, technology, design and logistics for 1,000+ participants. I head the coding club at SIET, brought the whole SIET AI Lab into HackerRank Orchestrate, and founded Global Data Intelligence Network."
   },
   "skills": [
     {
@@ -126,7 +126,7 @@
     {
       "id": "github-ev-grid-oracle",
       "name": "EV Grid Oracle",
-      "description": "RL environment design. An OpenEnv environment where an agent dispatches electric vehicles across a simulated Bangalore charging network: route, defer or shift load over seeded episodes of 48 five-minute steps. The reward is split into named components, with heuristic reward hacking checks and determinism tests. A GRPO notebook for a smaller road routing variant and a LoRA adapter are public. Auditing my own reward code, I found a variable reuse bug in the routed battery checks; the fix and its tests are an open draft pull request. I claim no trained-policy improvement over the baseline.",
+      "description": "RL environment design. An OpenEnv environment where an agent dispatches electric vehicles across a simulated Bangalore charging network: route, defer or shift load over seeded episodes of 48 five-minute steps. The reward is split into named components, with heuristic reward hacking checks and determinism tests. A GRPO notebook for a smaller road routing variant and a LoRA adapter are public. Known limitation: the routed battery checks currently read the wrong vehicle variable. I claim no trained-policy improvement over the baseline.",
       "repository": "https://github.com/NITISH-R-G/ev-grid-oracle",
       "liveUrl": "https://huggingface.co/spaces/NITISHRG15102007/ev-grid-oracle",
       "featured": true,
@@ -154,10 +154,6 @@
         {
           "label": "Training notebook",
           "url": "https://github.com/NITISH-R-G/ev-grid-oracle/blob/c110413fa6aa8e0c8902558dfdad41fe78408df4/training/train_grpo.ipynb"
-        },
-        {
-          "label": "Reward bug fix (draft PR)",
-          "url": "https://github.com/NITISH-R-G/ev-grid-oracle/pull/250"
         },
         {
           "label": "Source",

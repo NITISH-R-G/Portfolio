@@ -24,7 +24,8 @@ reproduced here. C: transferable engineering, not RL. D: unsupported, kept off t
 `ev`, a loop variable left over from an earlier loop, where `ev_req` is meant. The time window
 detail has the same problem. The fix is
 [a draft pull request](https://github.com/NITISH-R-G/ev-grid-oracle/pull/250), open and unmerged.
-The site says exactly that and does not present the checks as verified. In 6,798 random routes the
+The site does not link the draft; it states the defect as a known limitation and does not
+present the checks as verified. In 6,798 random routes the
 teleportation check fired under neither version, and the committed `training/eval_results.json`
 did not reproduce on the main branch before the fix.
 
