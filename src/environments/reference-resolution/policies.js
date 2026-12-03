@@ -44,6 +44,9 @@ export function parseInstruction(instruction) {
   }
 }
 
+/** Raised inside `reference` when a tightened budget runs out before the chain is resolved. */
+class OutOfComparisons extends Error {}
+
 const editAndSubmit = (env, id, fill) => {
   env.step({ type: 'set_fill', id, fill })
   return env.step({ type: 'submit' })
@@ -71,6 +74,7 @@ export const policies = Object.freeze({
     const { document } = start.observation
     const greaterThan = (a, b, by) => {
       const { observation } = env.step({ type: 'compare', a, b, by })
+      if (observation.last.error === 'comparison-budget-exhausted') throw new OutOfComparisons()
       if (!observation.last.ok) throw new Error(observation.last.error)
       return observation.last.greater === a
     }
@@ -93,18 +97,25 @@ export const policies = Object.freeze({
       return top
     }
 
-    // The anchor: the k-th largest of one colour.
-    const ofColour = document.filter((d) => d.fill === COLOURS[anchor.colour]).map((d) => d.id)
-    let current = best(ofColour, anchor.rank, (a, b) => greaterThan(a, b, 'area'))[anchor.rank - 1]
+    let current
+    try {
+      // The anchor: the k-th largest of one colour.
+      const ofColour = document.filter((d) => d.fill === COLOURS[anchor.colour]).map((d) => d.id)
+      current = best(ofColour, anchor.rank, (a, b) => greaterThan(a, b, 'area'))[anchor.rank - 1]
 
-    // Each further hop: filter by side of the current element, then take the nth extreme.
-    for (const step of steps) {
-      const relation = RELATIONS[step.relation]
-      const candidates = document
-        .filter((e) => e.id !== current && e.shape === step.shape)
-        .map((e) => e.id)
-        .filter((id) => beats(id, current, relation))
-      current = best(candidates, step.nth, (a, b) => beats(a, b, EXTREMES[step.extreme]))[step.nth - 1]
+      // Each further hop: filter by side of the current element, then take the nth extreme.
+      for (const step of steps) {
+        const relation = RELATIONS[step.relation]
+        const candidates = document
+          .filter((e) => e.id !== current && e.shape === step.shape)
+          .map((e) => e.id)
+          .filter((id) => beats(id, current, relation))
+        current = best(candidates, step.nth, (a, b) => beats(a, b, EXTREMES[step.extreme]))[step.nth - 1]
+      }
+    } catch (error) {
+      if (!(error instanceof OutOfComparisons)) throw error
+      // Gives up without editing: a guess here would blur what the budget measures.
+      return env.step({ type: 'submit' })
     }
     return editAndSubmit(env, current, fill)
   },

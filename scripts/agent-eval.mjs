@@ -1,0 +1,193 @@
+#!/usr/bin/env node
+/**
+ * Evaluate one agent on a fixed set of tasks.
+ *
+ *   node scripts/agent-eval.mjs --agent reference --episodes 100
+ *   node scripts/agent-eval.mjs --agent openai --base-url http://127.0.0.1:8000/v1 --model NAME
+ *   node scripts/agent-eval.mjs --agent command --command "python scripts/agents/local_transformers.py --model NAME"
+ *
+ * Splits: `dev` uses public seeds from 0. `held-out` uses seeds from 1000000 and requires
+ * ENV_EVAL_SECRET, which keys task generation and is never written to disk; a short hash of it is
+ * recorded so two runs can be shown to have used the same tasks.
+ *
+ * Writes trajectories.jsonl (one episode per line) and summary.json to --out.
+ */
+import { spawn } from 'node:child_process'
+import fs from 'node:fs'
+import path from 'node:path'
+import { createInterface } from 'node:readline'
+import { parseArgs } from 'node:util'
+
+import { fromPolicy, openAiCompatible, testDoubles } from '../src/environments/harness/agents.js'
+import { runEpisode, summarise } from '../src/environments/harness/run.js'
+import { referenceResolutionTask } from '../src/environments/reference-resolution/agent-interface.js'
+import { wilson } from '../src/environments/reference-resolution/evaluate.js'
+import { policies } from '../src/environments/reference-resolution/policies.js'
+import { sha256Hex } from '../src/environments/reference-resolution/rng.js'
+
+const HELD_OUT_FROM = 1_000_000
+const TASKS = { 'reference-resolution': referenceResolutionTask }
+
+const { values: args } = parseArgs({
+  options: {
+    task: { type: 'string', default: 'reference-resolution' },
+    agent: { type: 'string' },
+    levels: { type: 'string', default: '1,2,3' },
+    episodes: { type: 'string', default: '20' },
+    split: { type: 'string', default: 'dev' },
+    mode: { type: 'string', default: 'interactive' },
+    'query-budget': { type: 'string' },
+    'base-url': { type: 'string' },
+    model: { type: 'string' },
+    command: { type: 'string' },
+    'api-key-env': { type: 'string' },
+    'allow-network': { type: 'boolean', default: false },
+    'max-tokens': { type: 'string', default: '128' },
+    temperature: { type: 'string', default: '0' },
+    'step-timeout': { type: 'string', default: '120000' },
+    'episode-timeout': { type: 'string', default: '900000' },
+    out: { type: 'string' },
+  },
+})
+
+const integer = (name, min = 0) => {
+  const value = Number(args[name])
+  if (!Number.isInteger(value) || value < min) throw new Error(`--${name} must be an integer of at least ${min}`)
+  return value
+}
+
+/**
+ * A model running in a child process. One JSON request per line on stdin, one JSON reply per line
+ * on stdout. The child is sent the prompts and nothing else.
+ */
+function commandAgent(commandLine) {
+  const [program, ...rest] = commandLine.match(/"[^"]*"|\S+/g).map((part) => part.replace(/^"|"$/g, ''))
+  const env = { ...process.env, HF_HUB_OFFLINE: '1', TRANSFORMERS_OFFLINE: '1' }
+  delete env.ENV_EVAL_SECRET
+  const child = spawn(program, rest, { env, stdio: ['pipe', 'pipe', 'inherit'] })
+  const lines = createInterface({ input: child.stdout })[Symbol.asyncIterator]()
+  const read = async () => {
+    const { value, done } = await lines.next()
+    if (done) throw new Error('model process ended')
+    return JSON.parse(value)
+  }
+  const ready = read()
+  ready.catch(() => {})
+  let id = 0
+  return {
+    kind: 'model',
+    name: 'command',
+    deterministic: false,
+    meta: { command: commandLine },
+    async load() {
+      const hello = await ready
+      this.name = hello.model
+      Object.assign(this.meta, hello)
+    },
+    async act({ system, prompt }) {
+      id += 1
+      const sent = id
+      child.stdin.write(`${JSON.stringify({ id: sent, system, prompt })}\n`)
+      // Replies to requests that already timed out are skipped.
+      let reply = await read()
+      while (reply.id !== sent) reply = await read()
+      if (reply.error) throw new Error(reply.error)
+      return { text: reply.text, usage: reply.usage }
+    },
+    close: () => child.kill(),
+  }
+}
+
+function makeAgent() {
+  const name = args.agent ?? ''
+  if (Object.hasOwn(policies, name)) return fromPolicy(name, policies[name])
+  if (name.startsWith('double:') && Object.hasOwn(testDoubles, name.slice(7))) return testDoubles[name.slice(7)]()
+  if (name === 'command' && args.command) return commandAgent(args.command)
+  if (name === 'openai' && args['base-url'] && args.model) {
+    return openAiCompatible({
+      baseUrl: args['base-url'],
+      model: args.model,
+      apiKey: args['api-key-env'] ? (process.env[args['api-key-env']] ?? '') : '',
+      allowNetwork: args['allow-network'],
+      temperature: Number(args.temperature),
+      maxTokens: integer('max-tokens', 1),
+    })
+  }
+  throw new Error(
+    `--agent must be one of ${Object.keys(policies).join(', ')}, double:{${Object.keys(testDoubles).join(',')}}, command (with --command), openai (with --base-url and --model)`
+  )
+}
+
+const task = TASKS[args.task]
+if (!task) throw new Error(`unknown task ${args.task}`)
+if (!['dev', 'held-out'].includes(args.split)) throw new Error('--split must be dev or held-out')
+const secret = args.split === 'held-out' ? (process.env.ENV_EVAL_SECRET ?? '') : ''
+if (args.split === 'held-out' && secret.length < 16) {
+  throw new Error('held-out evaluation needs ENV_EVAL_SECRET (at least 16 characters)')
+}
+const apiKey = args['api-key-env'] ? (process.env[args['api-key-env']] ?? '') : ''
+const levels = args.levels.split(',').map(Number)
+const episodes = integer('episodes', 1)
+const queryBudget = args['query-budget'] === undefined ? undefined : integer('query-budget')
+const first = args.split === 'held-out' ? HELD_OUT_FROM : 0
+
+const agent = makeAgent()
+await agent.load?.()
+const runId = `${new Date().toISOString().replace(/[:.]/g, '-')}-${agent.name.replace(/[^\w.-]+/g, '_')}`
+const out = args.out ?? path.join('evals', 'runs', runId)
+fs.mkdirSync(out, { recursive: true })
+const log = path.join(out, 'trajectories.jsonl')
+fs.writeFileSync(log, '')
+
+const results = []
+try {
+  for (const level of levels) {
+    for (let i = 0; i < episodes; i += 1) {
+      const episode = await runEpisode({
+        task,
+        agent,
+        seed: first + i,
+        level,
+        split: args.split,
+        mode: args.mode,
+        secret,
+        secrets: [apiKey],
+        queryBudget,
+        stepTimeoutMs: integer('step-timeout', 1),
+        episodeTimeoutMs: integer('episode-timeout', 1),
+      })
+      results.push(episode)
+      // Written as they finish, so an interrupted run still shows everything it did.
+      fs.appendFileSync(log, `${JSON.stringify(episode)}\n`)
+      process.stderr.write(
+        `L${level} ${i + 1}/${episodes} ${episode.success ? 'success' : episode.failure.category} (${episode.stepCount} steps)\n`
+      )
+    }
+  }
+} finally {
+  agent.close?.()
+}
+
+const summary = {
+  runId,
+  environment: task.id,
+  agent: results[0]?.agent,
+  split: args.split,
+  seeds: `${first}..${first + episodes - 1}`,
+  secretCommitment: secret ? sha256Hex(`commitment ${secret}`).slice(0, 16) : null,
+  node: process.version,
+  cells: summarise(results, wilson),
+}
+fs.writeFileSync(path.join(out, 'summary.json'), `${JSON.stringify(summary, null, 2)}\n`)
+console.table(
+  summary.cells.map(({ agent, kind, level, mode, episodes, successRate, wilson95 }) => ({
+    agent,
+    kind,
+    level,
+    mode,
+    episodes,
+    successRate,
+    wilson95: wilson95.join(' to '),
+  }))
+)
+console.log(`wrote ${out}`)

@@ -59,3 +59,8 @@ next-env.d.ts
 
 # TypeScript's incremental build cache.
 *.tsbuildinfo
+
+# Local evaluation runs. Selected results are committed under evals/results/.
+/evals/runs/
+
+__pycache__/
