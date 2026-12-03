@@ -35,9 +35,9 @@ export default function ReferenceResolutionPage() {
           <p>{REFERENCE_RESOLUTION_SUMMARY}</p>
           <p className="text-muted-foreground">
             The environment below runs in your browser from the same modules the
-            tests use. It is an independent project, not a Gymnasium, OpenEnv or
-            HackerRank environment, and no language model has been evaluated on
-            it yet.
+            tests use. It is an independent project with a thin OpenEnv adapter, not
+            a Gymnasium or HackerRank environment, and no language model has
+            been evaluated on it yet.
           </p>
           <ul className="flex flex-wrap gap-x-4 gap-y-1">
             {REFERENCE_RESOLUTION_LINKS.map((link) => (

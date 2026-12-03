@@ -9,8 +9,9 @@ comparisons to work out which element is meant, edit that one element, and submi
 > Change the fill of the leftmost circle left of the smallest circle left of the third largest
 > grey element to blue (#2c6fa8).
 
-This is an independent project. It is **not** a Gymnasium, OpenEnv or HackerRank environment and
-does not implement any of their interfaces.
+This is an independent project with its own small programmatic interface. A thin
+[OpenEnv adapter](../../../adapters/openenv/README.md) serves it through OpenEnv 0.2.3. It does
+not implement the Gymnasium interface and is **not** a HackerRank environment.
 
 ## Why this task
 
